@@ -2,11 +2,14 @@
 # SPDX-License-Identifier: MIT OR Apache-2.0
 #
 # Keeps every manifest's version equal to the single source of truth, the
-# VERSION file at the repository root.
+# VERSION file at the repository root, and keeps each crate's copies of the
+# license and notice files identical to the ones at the repository root.
 #
 # Usage:
-#   sync-version           rewrite each manifest to match VERSION
-#   sync-version --check   change nothing; exit 1 if any manifest differs
+#   sync-version           rewrite each manifest to match VERSION and copy the
+#                          root license files into each crate folder
+#   sync-version --check   change nothing; exit 1 if any manifest or license
+#                          copy differs
 #
 # The repository root defaults to two levels above this script; set
 # FSDIGEST_ROOT to point at another tree (used by the tests).
@@ -77,6 +80,62 @@ write_cargo_version() {
     rm -f "$tmp"
 }
 
+# Prints the version the workspace manifest asks of the fsdigest-core
+# dependency.
+# Arguments: none.
+# Returns: prints the `version` value on the fsdigest-core line under
+#   [workspace.dependencies], or nothing if there is none.
+current_dep_version() {
+    awk '/^\[/ { sec = $0 }
+         sec == "[workspace.dependencies]" && /^fsdigest-core = / {
+             if (match($0, /version = "[^"]*"/)) {
+                 print substr($0, RSTART + 11, RLENGTH - 12)
+             }
+             exit
+         }' "$root/sources/Cargo.toml"
+}
+
+# Rewrites the version of the fsdigest-core dependency in the workspace manifest.
+# Arguments: $1 (string) the new version.
+# Returns: nothing; edits sources/Cargo.toml in place.
+write_dep_version() {
+    tmp=$(mktemp)
+    awk -v v="$1" '/^\[/ { sec = $0 }
+                   sec == "[workspace.dependencies]" && /^fsdigest-core = / {
+                       sub(/version = "[^"]*"/, "version = \"" v "\"")
+                   }
+                   { print }' "$root/sources/Cargo.toml" > "$tmp"
+    cat "$tmp" > "$root/sources/Cargo.toml"
+    rm -f "$tmp"
+}
+
+# Brings each crate's license and notice files in line with the root copies.
+# Arguments: none.
+# Returns: nothing. In sync mode copies the root files into every crate
+#   folder; in check mode only reports. Sets status=1 in check mode if any
+#   copy differs or is missing.
+sync_license_copies() {
+    for crate in "$root"/sources/crates/*/; do
+        [ -f "${crate}Cargo.toml" ] || continue
+        name=$(basename "$crate")
+        for file in LICENSE-MIT LICENSE-APACHE NOTICE; do
+            if [ ! -f "$root/$file" ]; then
+                echo "sync-version: $root/$file not found" >&2
+                exit 2
+            fi
+            if cmp -s "$root/$file" "${crate}$file"; then
+                echo "sources/crates/$name/$file: ok"
+            elif [ "$mode" = check ]; then
+                echo "sources/crates/$name/$file: differs from $file" >&2
+                status=1
+            else
+                cp "$root/$file" "${crate}$file"
+                echo "sources/crates/$name/$file: updated"
+            fi
+        done
+    done
+}
+
 version=$(read_version)
 status=0
 
@@ -90,5 +149,21 @@ else
     write_cargo_version "$version"
     echo "sources/Cargo.toml: updated to $version"
 fi
+
+found=$(current_dep_version)
+if [ -z "$found" ]; then
+    echo "sources/Cargo.toml: no fsdigest-core version under [workspace.dependencies]" >&2
+    status=1
+elif [ "$found" = "$version" ]; then
+    echo "sources/Cargo.toml fsdigest-core dependency: $version (ok)"
+elif [ "$mode" = check ]; then
+    echo "sources/Cargo.toml fsdigest-core dependency: has '$found', VERSION is $version" >&2
+    status=1
+else
+    write_dep_version "$version"
+    echo "sources/Cargo.toml fsdigest-core dependency: updated to $version"
+fi
+
+sync_license_copies
 
 exit "$status"

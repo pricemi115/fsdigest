@@ -2,11 +2,16 @@
 
 [package]
 name = "fsdigest-core"
-description = "Core hashing engine for fsdigest."
+description = "Hashing engine for fsdigest: content digests of files, folders and batches of paths."
 version.workspace = true
 edition.workspace = true
+rust-version.workspace = true
 license.workspace = true
-publish.workspace = true
+repository.workspace = true
+readme = "README.md"
+keywords = ["hash", "digest", "checksum", "sha256", "filesystem"]
+categories = ["filesystem", "algorithms"]
+exclude = ["/tests"]
 
 [dependencies]
 digest = { version = "0.11.3", features = ["alloc"] }

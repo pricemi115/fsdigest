@@ -19,10 +19,20 @@ sources/tools/sync-version
 sources/tools/sync-version --check
 ```
 
+The same tool keeps the `LICENSE-MIT`, `LICENSE-APACHE` and `NOTICE` copies inside each crate folder identical to the root files, since a published crate can only contain files from its own folder. It also stamps the `fsdigest-core` dependency version in `sources/Cargo.toml`.
+
 The tool has its own tests:
 
 ```bash
 sources/tools/tests/sync-version.test.sh
+```
+
+`THIRD-PARTY-NOTICES` lists the open-source crates that end up in the shipped programs, with their license texts. Regenerate it after any change to the dependencies (build once first, so the crates are in Cargo's cache), and check it with:
+
+```bash
+node sources/tools/notices/notices.mjs
+node sources/tools/notices/notices.mjs --check
+cd sources/tools/notices && node --test tests/*.test.mjs
 ```
 
 The Node tooling that generates and checks the golden digests needs Node 22 or newer, has no dependencies, and is tested with:

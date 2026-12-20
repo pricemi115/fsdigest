@@ -1,7 +1,8 @@
 # SPDX-License-Identifier: MIT OR Apache-2.0
 #
-# Cargo workspace root for fsdigest. The version below is stamped from the
-# root VERSION file by tools/sync-version; never edit it by hand.
+# Cargo workspace root for fsdigest. The two version numbers below are
+# stamped from the root VERSION file by tools/sync-version; never edit them by
+# hand.
 
 [workspace]
 resolver = "3"
@@ -10,5 +11,9 @@ members = ["crates/fsdigest-core", "crates/fsdigest-cli"]
 [workspace.package]
 version = "0.1.0"
 edition = "2024"
+rust-version = "1.88"
 license = "MIT OR Apache-2.0"
-publish = false
+repository = "https://github.com/pricemi115/fsdigest"
+
+[workspace.dependencies]
+fsdigest-core = { path = "crates/fsdigest-core", version = "0.1.0" }
