@@ -40,9 +40,20 @@ members = []
 version = "$2"
 edition = "2024"
 
+[workspace.dependencies]
+fsdigest-core = { path = "crates/fsdigest-core", version = "$2" }
+
 [workspace.dependencies.other]
 version = "9.9.9"
 EOF
+    for file in LICENSE-MIT LICENSE-APACHE NOTICE; do
+        printf 'root %s\n' "$file" > "$work/tree/$file"
+    done
+    mkdir -p "$work/tree/sources/crates/demo"
+    : > "$work/tree/sources/crates/demo/Cargo.toml"
+    for file in LICENSE-MIT LICENSE-APACHE NOTICE; do
+        cp "$work/tree/$file" "$work/tree/sources/crates/demo/$file"
+    done
     FSDIGEST_ROOT="$work/tree"
     export FSDIGEST_ROOT
 }
@@ -71,6 +82,54 @@ report "sync leaves other version lines untouched" $?
 
 "$tool" --check > /dev/null 2>&1
 report "check passes after sync" $?
+
+make_tree "0.2.0" "0.1.0"
+"$tool" > /dev/null 2>&1
+grep -q 'fsdigest-core = { path = "crates/fsdigest-core", version = "0.2.0" }' "$work/tree/sources/Cargo.toml"
+report "sync stamps the fsdigest-core dependency version" $?
+
+make_tree "0.2.0" "0.2.0"
+sed 's/^fsdigest-core = .*/fsdigest-core = { path = "crates\/fsdigest-core", version = "0.1.0" }/' "$work/tree/sources/Cargo.toml" > "$work/edit" && cp "$work/edit" "$work/tree/sources/Cargo.toml"
+"$tool" --check > /dev/null 2>&1
+[ $? -eq 1 ]
+report "check fails when only the dependency version lags" $?
+
+make_tree "0.1.0" "0.1.0"
+sed '/^fsdigest-core = /d' "$work/tree/sources/Cargo.toml" > "$work/edit" && cp "$work/edit" "$work/tree/sources/Cargo.toml"
+"$tool" --check > /dev/null 2>&1
+[ $? -eq 1 ]
+report "check fails when the dependency line is missing" $?
+
+make_tree "0.1.0" "0.1.0"
+printf 'changed\n' > "$work/tree/sources/crates/demo/LICENSE-MIT"
+"$tool" --check > /dev/null 2>&1
+[ $? -eq 1 ]
+report "check fails when a license copy differs" $?
+[ "$(cat "$work/tree/sources/crates/demo/LICENSE-MIT")" = "changed" ]
+report "check leaves a differing license copy untouched" $?
+
+make_tree "0.1.0" "0.1.0"
+rm "$work/tree/sources/crates/demo/NOTICE"
+"$tool" --check > /dev/null 2>&1
+[ $? -eq 1 ]
+report "check fails when a license copy is missing" $?
+
+printf 'changed\n' > "$work/tree/sources/crates/demo/LICENSE-MIT"
+rm "$work/tree/NOTICE"
+"$tool" > /dev/null 2>&1
+[ $? -eq 2 ]
+report "exits 2 when a root license file is missing" $?
+make_tree "0.1.0" "0.1.0"
+printf 'changed\n' > "$work/tree/sources/crates/demo/LICENSE-MIT"
+rm "$work/tree/sources/crates/demo/NOTICE"
+
+"$tool" > /dev/null 2>&1
+cmp -s "$work/tree/LICENSE-MIT" "$work/tree/sources/crates/demo/LICENSE-MIT" \
+    && cmp -s "$work/tree/NOTICE" "$work/tree/sources/crates/demo/NOTICE"
+report "sync restores the license copies from the root" $?
+
+"$tool" --check > /dev/null 2>&1
+report "check passes after the license copies are restored" $?
 
 make_tree "1.2" "0.1.0"
 "$tool" --check > /dev/null 2>&1

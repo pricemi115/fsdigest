@@ -5,15 +5,20 @@ name = "fsdigest"
 description = "Command-line tool that computes content digests of files and folders."
 version.workspace = true
 edition.workspace = true
+rust-version.workspace = true
 license.workspace = true
-publish.workspace = true
+repository.workspace = true
+readme = "README.md"
+keywords = ["hash", "digest", "checksum", "sha256", "filesystem"]
+categories = ["command-line-utilities", "filesystem"]
+exclude = ["/tests"]
 
 [[bin]]
 name = "fsdigest"
 path = "src/main.rs"
 
 [dependencies]
-fsdigest-core = { path = "../fsdigest-core" }
+fsdigest-core.workspace = true
 
 [dev-dependencies]
 tempfile = "3"
