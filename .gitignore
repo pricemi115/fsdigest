@@ -1,0 +1,24 @@
+# Plans are ephemeral working notes and never belong in the repo
+/plan/
+
+# Local build output; releases are published from CI, not committed
+/dist/*
+!/dist/README.md
+target/
+node_modules/
+
+.DS_Store
+
+# Editor / IDE
+.vscode/
+.idea/
+
+# Secrets / signing credentials — never commit
+*.p8
+*.p12
+*.pfx
+*.cer
+*.mobileprovision
+*.keychain-db
+.env
+.env.*
