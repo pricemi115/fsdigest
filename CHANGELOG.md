@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-20
+
+First release, published to crates.io as `fsdigest-core` and `fsdigest`.
+
 ### Added
 
 - `fsdigest-core`: builds a tree of the files and folders under one path or a

@@ -15,7 +15,8 @@ SHA-512, and reproduce the digests of grumptech-fs-hasher v1.1.2 (see
 [docs/legacy-digest.md](docs/legacy-digest.md)). The command line is described
 in [docs/cli.md](docs/cli.md). Current limits: no exclude or hidden-file
 options, Ctrl+C is handled on macOS and Linux only, and the npm, Swift and
-PowerShell packages are not built yet. Nothing is published.
+PowerShell packages are not built yet. Install the command-line tool with
+`cargo install fsdigest`; the library is the `fsdigest-core` crate.
 
 ```bash
 cd sources
