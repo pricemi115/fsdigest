@@ -97,7 +97,7 @@ mod tests {
             fs::create_dir_all(path.parent().unwrap()).unwrap();
             fs::write(path, content).unwrap();
         }
-        let mut tree = build_single(root).unwrap();
+        let mut tree = build_single(root, &Options::default()).unwrap();
         tree.compute(&Options::default(), &NoProgress, &Cancel::new())
             .unwrap();
         tree
@@ -184,14 +184,14 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         fs::create_dir_all(dir.path().join("e1")).unwrap();
         fs::create_dir_all(dir.path().join("e2")).unwrap();
-        let mut empty = build_single(dir.path()).unwrap();
+        let mut empty = build_single(dir.path(), &Options::default()).unwrap();
         empty
             .compute(&Options::default(), &NoProgress, &Cancel::new())
             .unwrap();
         assert!(empty.duplicates().is_empty());
 
         fs::write(dir.path().join("e1/f"), "f").unwrap();
-        let mut batch = build_batch(&[dir.path().join("e1")]).unwrap();
+        let mut batch = build_batch(&[dir.path().join("e1")], &Options::default()).unwrap();
         batch
             .compute(&Options::default(), &NoProgress, &Cancel::new())
             .unwrap();

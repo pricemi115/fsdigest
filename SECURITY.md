@@ -22,6 +22,27 @@ renames or deletes anything it hashes.
   files outside that tree. It detects link loops and reports them rather than
   following them forever. Don't point it at a tree you don't trust to stay
   within bounds.
+- **A link to a folder is expanded every time it is reached**, as in the tool
+  it replaces, so a few links can stand for billions of entries. The command
+  line stops a build at five million files and folders (`--max-nodes`); the
+  library's limit is off unless the caller sets one (`Options::max_nodes`).
+  Set one when scanning folders you do not trust. The limit bounds memory
+  (about 150 bytes plus the path length per node) more tightly than time:
+  each step costs more the deeper the folder sits, so a deep tree of links can
+  take minutes to reach the limit.
+- **Loop detection trusts folder inode numbers** (device and inode, or the
+  real path where the system gives none). A file system that hands out
+  non-unique folder inode numbers, as some network and FUSE mounts do, could
+  make a folder look like its own ancestor and be cut short.
+- **Names are untrusted text.** The default listing and error messages show
+  control characters and text-direction overrides as escapes, and `jsonl`
+  escapes the same characters, so a file name cannot drive your terminal.
+  The `csv-legacy` format writes names as they are, as the tool it replaces
+  does; use `jsonl` for untrusted trees.
+- **Files can change while it runs.** A file replaced by a pipe between the
+  moment it is listed and the moment it is read can make that open wait
+  forever; the run is then stopped from outside. A file replaced by a device is
+  refused once opened. Both need write access to the tree being scanned.
 - **A digest is not a signature.** It shows that content matches, not who
   produced it. MD5 and SHA-1 are offered for compatibility with older
   tooling; both are broken for collision resistance, so don't use them where

@@ -11,6 +11,34 @@ use crate::json::Object;
 /// The JSON-lines schema version, raised only when a field is renamed or removed.
 pub const SCHEMA: u64 = 1;
 
+/// Makes text safe to show on a terminal.
+///
+/// File names can hold anything, including the escape sequences that move the
+/// cursor, change colors, set the window title or forge extra lines. Control
+/// characters (C0, DEL and C1), line and paragraph separators and the
+/// characters that reorder text direction are replaced with a visible
+/// `\u{..}` form, and a backslash is doubled so the escapes stay
+/// unambiguous; every other character is kept.
+///
+/// # Arguments
+/// * `text` (`&str`): a name, path or message that came from outside.
+///
+/// # Returns
+/// `String`: the text with those characters escaped.
+pub fn visible(text: &str) -> String {
+    let mut out = String::with_capacity(text.len());
+    for c in text.chars() {
+        if c == '\\' {
+            out.push_str("\\\\");
+        } else if crate::json::is_hostile(c) {
+            out.push_str(&format!("\\u{{{:x}}}", c as u32));
+        } else {
+            out.push(c);
+        }
+    }
+    out
+}
+
 /// Writes the CSV report in v1's format.
 ///
 /// # Arguments
@@ -30,7 +58,9 @@ pub fn write_csv_legacy(out: &mut impl Write, tree: &Tree) -> io::Result<()> {
 ///
 /// Folders end in `/`. A node that was not read normally is followed by its
 /// status in brackets. Nodes without a digest show `-`. Under a batch, each
-/// element shows its full path, since the final names alone can repeat.
+/// element shows its full path, since the final names alone can repeat. Names
+/// are passed through `visible`, so a hostile file name cannot send commands to
+/// the terminal or fake extra lines.
 ///
 /// # Arguments
 /// * `out` (`&mut impl Write`): the destination.
@@ -56,7 +86,7 @@ pub fn write_tree(
     for node in tree.entries() {
         let digest = node.digest.as_ref().map_or("-", |d| d.as_str());
         let full_path = node.depth == 0 || (node.depth == 1 && tree.root().kind == NodeKind::Batch);
-        let label = if full_path {
+        let label = visible(&if full_path {
             node.display_path()
         } else {
             node.path
@@ -64,7 +94,7 @@ pub fn write_tree(
                 .unwrap_or_default()
                 .to_string_lossy()
                 .into_owned()
-        };
+        });
         let slash = if node.kind == NodeKind::Directory {
             "/"
         } else {
@@ -72,7 +102,7 @@ pub fn write_tree(
         };
         let note = match node.status.reason() {
             None => String::new(),
-            Some(reason) => format!(" [{}: {reason}]", node.status.name()),
+            Some(reason) => format!(" [{}: {}]", node.status.name(), visible(&reason)),
         };
         writeln!(
             out,
@@ -93,7 +123,7 @@ pub fn write_tree(
                 };
                 writeln!(out, "{}{note}", group.digest)?;
                 for path in &group.paths {
-                    writeln!(out, "  {path}")?;
+                    writeln!(out, "  {}", visible(path))?;
                 }
             }
         }
@@ -210,7 +240,7 @@ pub fn progress_line(update: ProgressUpdate) -> String {
 /// Builds the JSON error record written to standard error.
 ///
 /// # Arguments
-/// * `code` (`&str`): `not_found`, `usage`, `io` or `cancelled`.
+/// * `code` (`&str`): `not_found`, `usage`, `io`, `too_large` or `cancelled`.
 /// * `message` (`&str`): a description for people.
 /// * `path` (`Option<&str>`): the path concerned, if any.
 ///
@@ -243,10 +273,32 @@ mod tests {
         fs::create_dir_all(root.join("e")).unwrap();
         fs::write(root.join("a.txt"), "alpha").unwrap();
         fs::write(root.join("b.txt"), "bravo").unwrap();
-        let mut tree = build_single(&root).unwrap();
+        let mut tree = build_single(&root, &Options::default()).unwrap();
         tree.compute(&Options::default(), &NoProgress, &Cancel::new())
             .unwrap();
         (dir, tree)
+    }
+
+    /// Controls, separators and direction overrides become visible escapes;
+    /// ordinary text, including non-ASCII, is untouched.
+    #[test]
+    fn visible_escapes_hostile_characters() {
+        assert_eq!(visible("a\u{1b}[31mb"), "a\\u{1b}[31mb");
+        assert_eq!(
+            visible("x\ny\r\u{7}\u{7f}\u{85}"),
+            "x\\u{a}y\\u{d}\\u{7}\\u{7f}\\u{85}"
+        );
+        assert_eq!(
+            visible("a\u{202e}b\u{2066}\u{2028}"),
+            "a\\u{202e}b\\u{2066}\\u{2028}"
+        );
+        assert_eq!(
+            visible("héllo 日本語 🙂 with space"),
+            "héllo 日本語 🙂 with space"
+        );
+        assert_eq!(visible(""), "");
+        assert_eq!(visible("bs\\u{1b}x"), "bs\\\\u{1b}x");
+        assert_eq!(visible("\u{9b}31m"), "\\u{9b}31m");
     }
 
     /// The listing aligns digests, indents by depth and marks folders.

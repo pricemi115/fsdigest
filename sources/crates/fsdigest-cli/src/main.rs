@@ -92,7 +92,7 @@ fn report_error(format: Format, code: &str, message: &str, path: Option<&str>) {
     let mut stderr = io::stderr();
     let _ = match format {
         Format::Jsonl => writeln!(stderr, "{}", output::error_line(code, message, path)),
-        _ => writeln!(stderr, "fsdigest: {message}"),
+        _ => writeln!(stderr, "fsdigest: {}", output::visible(message)),
     };
 }
 
@@ -196,27 +196,27 @@ impl Progress for ProgressLines {
 /// error or if output could not be written, 130 if cancelled.
 fn execute(request: &Run) -> u8 {
     let started = Instant::now();
+    let mut options = Options::new(request.algorithm);
+    options.max_nodes = request.max_nodes;
     let built = match request.paths.as_slice() {
-        [only] => build_single(only),
-        many => build_batch(many),
+        [only] => build_single(only, &options),
+        many => build_batch(many, &options),
     };
     let mut tree = match built {
         Ok(tree) => tree,
         Err(error) => {
             let path = error.path().map(|p| p.to_string_lossy().into_owned());
-            report_error(
-                request.format,
-                error.code(),
-                &error.to_string(),
-                path.as_deref(),
-            );
+            let mut message = error.to_string();
+            if matches!(error, Error::TooLarge { .. }) {
+                message.push_str("; raise the limit with --max-nodes <n>, or use 0 for none");
+            }
+            report_error(request.format, error.code(), &message, path.as_deref());
             return 2;
         }
     };
     let cancel = Cancel::new();
     let (computed, interrupted) = {
         let watch = interrupt::Watch::start(&cancel);
-        let options = Options::new(request.algorithm);
         let computed = if request.progress {
             tree.compute(&options, &ProgressLines::new(), &cancel)
         } else {

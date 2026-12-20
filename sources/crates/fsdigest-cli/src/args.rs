@@ -32,7 +32,17 @@ pub struct Run {
     pub progress: bool,
     /// Whether to list nodes that share a digest.
     pub dups: bool,
+    /// The most files and folders to build before giving up, or `None` for no
+    /// limit.
+    pub max_nodes: Option<u64>,
 }
+
+/// The default for `--max-nodes`: five million nodes. That is more than the
+/// files on a typical computer, and far fewer than a symlink-expansion attack
+/// would ask for. Each node takes about 150 bytes plus the length of its path,
+/// so the limit allows roughly a gigabyte for ordinary trees, and more when
+/// paths are very long.
+pub const DEFAULT_MAX_NODES: u64 = 5_000_000;
 
 /// What the command line asks for.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -67,6 +77,10 @@ Options:
   --alg <name>      md5, sha1, sha224, sha256 (default), sha384 or sha512
   --format <name>   tree (default), jsonl or csv-legacy
   --dups            also list files and folders that share a digest
+  --max-nodes <n>   stop if the paths hold more than n files and folders
+                    (default 5000000; 0 means no limit). Links to folders are
+                    counted each time they are reached, so this stops a few
+                    links from expanding into billions of entries.
   --progress        write progress records (JSON lines) to standard error
   --version, -V     print the version and exit
   --help, -h        print this help and exit
@@ -96,6 +110,7 @@ pub fn parse(args: impl IntoIterator<Item = OsString>) -> Result<Command, UsageE
     let mut options_done = false;
     let mut progress = false;
     let mut dups = false;
+    let mut max_nodes = Some(DEFAULT_MAX_NODES);
     let mut args = args.into_iter();
     while let Some(arg) = args.next() {
         let fail = |message: String, format: Format| UsageError { message, format };
@@ -133,7 +148,7 @@ pub fn parse(args: impl IntoIterator<Item = OsString>) -> Result<Command, UsageE
                     dups = true;
                 }
             }
-            "--alg" | "--format" => {
+            "--alg" | "--format" | "--max-nodes" => {
                 let value = match inline {
                     Some(value) => value,
                     None => args
@@ -147,6 +162,17 @@ pub fn parse(args: impl IntoIterator<Item = OsString>) -> Result<Command, UsageE
                 if name == "--alg" {
                     algorithm =
                         Algorithm::parse(&value).map_err(|e| fail(e.to_string(), format))?;
+                } else if name == "--max-nodes" {
+                    max_nodes = match value.parse::<u64>() {
+                        Ok(0) => None,
+                        Ok(count) => Some(count),
+                        Err(_) => {
+                            return Err(fail(
+                                format!("--max-nodes needs a whole number, not '{value}'"),
+                                format,
+                            ));
+                        }
+                    };
                 } else {
                     format = match value.as_str() {
                         "tree" => Format::Tree,
@@ -186,6 +212,7 @@ pub fn parse(args: impl IntoIterator<Item = OsString>) -> Result<Command, UsageE
         paths,
         progress,
         dups,
+        max_nodes,
     }))
 }
 
@@ -238,6 +265,29 @@ mod tests {
             assert_eq!(error.format, Format::CsvLegacy);
         }
         assert!(p(&["--dups", "--format", "jsonl", "x"]).is_ok());
+    }
+
+    /// `--max-nodes` takes a number, with 0 meaning no limit, and the default
+    /// is the documented one.
+    #[test]
+    fn max_nodes() {
+        let get = |args: &[&str]| match p(args).unwrap() {
+            Command::Run(run) => run.max_nodes,
+            other => panic!("not a run: {other:?}"),
+        };
+        assert_eq!(get(&["x"]), Some(DEFAULT_MAX_NODES));
+        assert_eq!(get(&["--max-nodes", "50", "x"]), Some(50));
+        assert_eq!(get(&["--max-nodes=0", "x"]), None);
+        for bad in ["-1", "ten", "1.5", ""] {
+            let error = p(&["--max-nodes", bad, "x"]).unwrap_err();
+            assert!(error.message.contains("whole number"), "{}", error.message);
+        }
+        assert!(
+            p(&["--max-nodes"])
+                .unwrap_err()
+                .message
+                .contains("needs a value")
+        );
     }
 
     /// A bare path uses the defaults.

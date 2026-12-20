@@ -29,13 +29,20 @@ pub enum Error {
     NoSources,
     /// The computation was cancelled before it finished.
     Cancelled,
+    /// The paths hold more files and folders than the limit allows. Symbolic
+    /// links to folders are followed and counted every time they are reached,
+    /// so a few links can stand for billions of nodes.
+    TooLarge {
+        /// The limit that was exceeded.
+        limit: u64,
+    },
 }
 
 impl Error {
     /// Returns the stable machine-readable code for this error.
     ///
     /// # Returns
-    /// `&'static str`: `not_found`, `io`, `usage` or `cancelled`, matching the
+    /// `&'static str`: `not_found`, `io`, `usage`, `cancelled` or `too_large`, matching the
     /// `code` field of the command-line tool's JSON error record.
     pub fn code(&self) -> &'static str {
         match self {
@@ -43,6 +50,7 @@ impl Error {
             Error::NotReadable { .. } => "io",
             Error::UnknownAlgorithm(_) | Error::NoSources => "usage",
             Error::Cancelled => "cancelled",
+            Error::TooLarge { .. } => "too_large",
         }
     }
 
@@ -54,7 +62,10 @@ impl Error {
     pub fn path(&self) -> Option<&Path> {
         match self {
             Error::NotFound(path) | Error::NotReadable { path, .. } => Some(path),
-            Error::UnknownAlgorithm(_) | Error::NoSources | Error::Cancelled => None,
+            Error::UnknownAlgorithm(_)
+            | Error::NoSources
+            | Error::Cancelled
+            | Error::TooLarge { .. } => None,
         }
     }
 }
@@ -77,6 +88,12 @@ impl fmt::Display for Error {
             ),
             Error::NoSources => write!(f, "no path given"),
             Error::Cancelled => write!(f, "cancelled"),
+            Error::TooLarge { limit } => {
+                write!(
+                    f,
+                    "more than {limit} files and folders (links to folders count every time they are reached)"
+                )
+            }
         }
     }
 }
@@ -103,6 +120,9 @@ mod tests {
         assert_eq!(Error::NoSources.path(), None);
         assert_eq!(Error::Cancelled.code(), "cancelled");
         assert_eq!(Error::Cancelled.to_string(), "cancelled");
+        let big = Error::TooLarge { limit: 5 };
+        assert_eq!((big.code(), big.path()), ("too_large", None));
+        assert!(big.to_string().contains("more than 5 files"));
     }
 
     /// The unknown-algorithm message names the bad value and the choices.

@@ -35,7 +35,9 @@ pub(crate) const BUFFER_SIZE: usize = 256 * 1024;
 /// `after_read` stopped it.
 ///
 /// # Errors
-/// Any error from opening or reading the file. Interrupted reads are retried.
+/// Any error from opening or reading the file, or `InvalidInput` if what was
+/// opened is not a regular file (a device that replaced it, for instance).
+/// Interrupted reads are retried.
 pub(crate) fn hash_file(
     path: &Path,
     algorithm: Algorithm,
@@ -43,6 +45,9 @@ pub(crate) fn hash_file(
     mut after_read: impl FnMut(usize) -> ControlFlow<()>,
 ) -> io::Result<Option<Digest>> {
     let mut file = File::open(path)?;
+    if !file.metadata()?.is_file() {
+        return Err(io::Error::from(ErrorKind::InvalidInput));
+    }
     let mut hasher = algorithm.hasher();
     loop {
         let count = match file.read(buffer) {
@@ -63,6 +68,21 @@ pub(crate) fn hash_file(
 mod tests {
     use super::*;
     use std::fs;
+
+    /// A device is refused rather than read forever.
+    #[cfg(unix)]
+    #[test]
+    fn device_is_refused() {
+        let mut buffer = [0u8; 1024];
+        let error = hash_file(
+            Path::new("/dev/zero"),
+            Algorithm::Sha256,
+            &mut buffer,
+            |_| ControlFlow::Continue(()),
+        )
+        .unwrap_err();
+        assert_eq!(error.kind(), ErrorKind::InvalidInput);
+    }
 
     /// The digest of the empty string for SHA-256.
     const EMPTY_SHA256: &str = "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855";

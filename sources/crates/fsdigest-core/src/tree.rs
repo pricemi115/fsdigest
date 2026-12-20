@@ -33,6 +33,14 @@ pub struct Options {
     pub algorithm: Algorithm,
     /// The digest rules.
     pub mode: Mode,
+    /// The most files and folders a build may create, or `None` for no limit.
+    /// Links to folders are followed and counted each time they are reached,
+    /// so the limit is what stops a small tree of links from expanding without
+    /// end. A build over the limit fails with `Error::TooLarge`; `Some(0)`
+    /// refuses everything, unlike the command line's `0`, which means no limit.
+    /// Each node takes about 150 bytes plus the length of its path, so deep
+    /// trees with long paths need several gigabytes at five million nodes.
+    pub max_nodes: Option<u64>,
 }
 
 /// Counts over a computed tree.
@@ -174,7 +182,7 @@ impl Tree {
                 (NodeStatus::Skipped, _) => {}
                 (NodeStatus::Ok, NodeKind::File) => {
                     totals.files += 1;
-                    totals.bytes += node.size;
+                    totals.bytes = totals.bytes.saturating_add(node.size);
                 }
                 (NodeStatus::Ok, NodeKind::Directory) => totals.dirs += 1,
                 (NodeStatus::Ok, NodeKind::Batch) => {}
@@ -226,7 +234,9 @@ impl Counters {
             files_done: AtomicU64::new(0),
             files_total: files.len() as u64,
             bytes_done: AtomicU64::new(0),
-            bytes_total: files.iter().map(|node| node.size).sum(),
+            bytes_total: files
+                .iter()
+                .fold(0u64, |total, node| total.saturating_add(node.size)),
         }
     }
 
@@ -378,7 +388,7 @@ mod tests {
         fs::write(dir.path().join("b.txt"), "bravo").unwrap();
         fs::write(dir.path().join("a.txt"), "alpha").unwrap();
         fs::create_dir(dir.path().join("empty")).unwrap();
-        let mut tree = build_single(dir.path()).unwrap();
+        let mut tree = build_single(dir.path(), &Options::default()).unwrap();
         let digest = tree
             .compute(&Options::default(), &NoProgress, &Cancel::new())
             .unwrap();
@@ -402,7 +412,7 @@ mod tests {
     fn digest_free_folders_have_none() {
         let dir = tempfile::tempdir().unwrap();
         fs::create_dir_all(dir.path().join("x/y/z")).unwrap();
-        let mut tree = build_single(dir.path()).unwrap();
+        let mut tree = build_single(dir.path(), &Options::default()).unwrap();
         assert_eq!(
             tree.compute(&Options::default(), &NoProgress, &Cancel::new())
                 .unwrap(),
@@ -417,7 +427,7 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let path = dir.path().join("gone.txt");
         fs::write(&path, "x").unwrap();
-        let mut tree = build_single(&path).unwrap();
+        let mut tree = build_single(&path, &Options::default()).unwrap();
         fs::remove_file(&path).unwrap();
         assert_eq!(
             tree.compute(&Options::default(), &NoProgress, &Cancel::new())
@@ -434,7 +444,7 @@ mod tests {
     fn compute_can_be_repeated() {
         let dir = tempfile::tempdir().unwrap();
         fs::write(dir.path().join("f"), "data").unwrap();
-        let mut tree = build_single(dir.path()).unwrap();
+        let mut tree = build_single(dir.path(), &Options::default()).unwrap();
         let first = tree
             .compute(&Options::default(), &NoProgress, &Cancel::new())
             .unwrap()
@@ -470,11 +480,11 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         fill(dir.path(), 300);
         let options = Options::default();
-        let mut parallel = build_single(dir.path()).unwrap();
+        let mut parallel = build_single(dir.path(), &Options::default()).unwrap();
         let wide = parallel
             .compute(&options, &NoProgress, &Cancel::new())
             .unwrap();
-        let mut serial = build_single(dir.path()).unwrap();
+        let mut serial = build_single(dir.path(), &Options::default()).unwrap();
         let one = rayon::ThreadPoolBuilder::new()
             .num_threads(1)
             .build()
@@ -496,7 +506,7 @@ mod tests {
         fill(dir.path(), 40);
         let updates = std::sync::Mutex::new(Vec::new());
         let progress = |update: ProgressUpdate| updates.lock().unwrap().push(update);
-        let mut tree = build_single(dir.path()).unwrap();
+        let mut tree = build_single(dir.path(), &Options::default()).unwrap();
         tree.compute(&Options::default(), &progress, &Cancel::new())
             .unwrap();
         let updates = updates.into_inner().unwrap();
@@ -517,7 +527,7 @@ mod tests {
     fn cancel_stops_and_clears() {
         let dir = tempfile::tempdir().unwrap();
         fill(dir.path(), 60);
-        let mut tree = build_single(dir.path()).unwrap();
+        let mut tree = build_single(dir.path(), &Options::default()).unwrap();
         tree.compute(&Options::default(), &NoProgress, &Cancel::new())
             .unwrap();
         assert!(tree.root().digest.is_some());
@@ -539,7 +549,7 @@ mod tests {
     fn already_cancelled_reads_nothing() {
         let dir = tempfile::tempdir().unwrap();
         fill(dir.path(), 5);
-        let mut tree = build_single(dir.path()).unwrap();
+        let mut tree = build_single(dir.path(), &Options::default()).unwrap();
         let cancel = Cancel::new();
         cancel.cancel();
         let seen = std::sync::atomic::AtomicBool::new(false);
@@ -557,13 +567,13 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         fs::write(dir.path().join("one"), "same").unwrap();
         fs::write(dir.path().join("two"), "same").unwrap();
-        let mut tree = build_single(dir.path()).unwrap();
+        let mut tree = build_single(dir.path(), &Options::default()).unwrap();
         assert!(tree.duplicates().is_empty());
         tree.compute(&Options::default(), &NoProgress, &Cancel::new())
             .unwrap();
         assert_eq!(tree.duplicates().len(), 1);
 
-        let mut file = build_single(dir.path().join("one")).unwrap();
+        let mut file = build_single(dir.path().join("one"), &Options::default()).unwrap();
         file.compute(&Options::default(), &NoProgress, &Cancel::new())
             .unwrap();
         assert!(file.duplicates().is_empty());

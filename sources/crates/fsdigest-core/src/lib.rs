@@ -9,12 +9,17 @@
 //! names and folder structure never change a digest. The rule reproduces
 //! grumptech-fs-hasher v1.1.2; see `docs/legacy-digest.md` in the repository.
 //!
+//! Symbolic links to folders are followed and counted each time they are
+//! reached, so a few links can expand into billions of nodes. Set
+//! `Options::max_nodes` when scanning folders you do not trust.
+//!
 //! ```no_run
 //! use std::path::Path;
 //! use fsdigest_core::{build_single, Cancel, NoProgress, Options};
 //!
-//! let mut tree = build_single(Path::new("some/folder"))?;
-//! let root = tree.compute(&Options::default(), &NoProgress, &Cancel::new())?;
+//! let options = Options::default();
+//! let mut tree = build_single(Path::new("some/folder"), &options)?;
+//! let root = tree.compute(&options, &NoProgress, &Cancel::new())?;
 //! println!("{}", root.map_or("(none)".to_string(), |d| d.to_string()));
 //! # Ok::<(), fsdigest_core::Error>(())
 //! ```

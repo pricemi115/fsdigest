@@ -122,7 +122,10 @@ fn run_case(
     if let Some(message) = expect.and_then(|e| e.get("error")).and_then(Value::as_str) {
         match message {
             "path not found" => {
-                if !matches!(build_single(&sources[0]), Err(Error::NotFound(_))) {
+                if !matches!(
+                    build_single(&sources[0], &Options::default()),
+                    Err(Error::NotFound(_))
+                ) {
                     failures.push(format!("{name}: expected NotFound"));
                 }
             }
@@ -142,9 +145,9 @@ fn run_case(
         let label = format!("{name}/{algorithm_name}");
         let algorithm = Algorithm::parse(algorithm_name).unwrap();
         let built = if batch || sources.len() > 1 {
-            build_batch(&sources)
+            build_batch(&sources, &Options::default())
         } else {
-            build_single(&sources[0])
+            build_single(&sources[0], &Options::default())
         };
         let mut tree = match built {
             Ok(tree) => tree,

@@ -7,8 +7,9 @@
 
 /// Appends `text` to `out` as a quoted JSON string.
 ///
-/// Quotes, backslashes and control characters (below U+0020) are escaped.
-/// Everything else, including non-ASCII text, is written as it is.
+/// Quotes, backslashes and the characters `is_hostile` names (controls,
+/// separators and text-direction overrides) are escaped. Everything else,
+/// including non-ASCII text, is written as it is.
 ///
 /// # Arguments
 /// * `out` (`&mut String`): the buffer to append to.
@@ -25,11 +26,28 @@ pub fn push_string(out: &mut String, text: &str) {
             '\n' => out.push_str("\\n"),
             '\r' => out.push_str("\\r"),
             '\t' => out.push_str("\\t"),
-            c if (c as u32) < 0x20 => out.push_str(&format!("\\u{:04x}", c as u32)),
+            c if is_hostile(c) => out.push_str(&format!("\\u{:04x}", c as u32)),
             c => out.push(c),
         }
     }
     out.push('"');
+}
+
+/// Tells whether a character could drive a terminal or reorder text.
+///
+/// # Arguments
+/// * `c` (`char`): the character to test.
+///
+/// # Returns
+/// `bool`: `true` for control characters (C0, DEL and C1), line and paragraph
+/// separators, and the characters that override text direction.
+pub fn is_hostile(c: char) -> bool {
+    c.is_control()
+        || matches!(
+            c,
+            '\u{061C}' | '\u{200E}' | '\u{200F}' | '\u{2028}' | '\u{2029}'
+                | '\u{202A}'..='\u{202E}' | '\u{2066}'..='\u{2069}'
+        )
 }
 
 /// Builds one JSON object on a single line.
@@ -177,11 +195,17 @@ mod tests {
         assert_eq!(quoted("a\nb\rc\td"), r#""a\nb\rc\td""#);
     }
 
-    /// Other control characters use \u escapes; DEL and non-ASCII pass through.
+    /// Controls, C1 controls, line separators and direction overrides use
+    /// \u escapes; ordinary and non-ASCII text passes through.
     #[test]
-    fn other_controls_use_unicode_escapes() {
+    fn hostile_characters_use_unicode_escapes() {
         assert_eq!(quoted("\u{0}\u{1f}"), r#""\u0000\u001f""#);
-        assert_eq!(quoted("\u{7f}é日本語🙂"), "\"\u{7f}é日本語🙂\"");
+        assert_eq!(quoted("\u{7f}\u{9b}\u{85}"), r#""\u007f\u009b\u0085""#);
+        assert_eq!(
+            quoted("\u{2028}\u{2029}\u{202e}"),
+            r#""\u2028\u2029\u202e""#
+        );
+        assert_eq!(quoted("é日本語🙂"), "\"é日本語🙂\"");
         assert_eq!(quoted(""), "\"\"");
     }
 

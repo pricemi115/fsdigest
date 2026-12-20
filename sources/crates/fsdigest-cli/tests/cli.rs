@@ -211,6 +211,33 @@ fn batch_listing_shows_full_element_paths() {
     assert!(text.contains(&two.display().to_string()), "{text}");
 }
 
+/// A tree over `--max-nodes` is refused before any hashing, with the
+/// `too_large` code and the way to raise the limit; `0` removes the limit.
+#[test]
+fn max_nodes_limit() {
+    let path = sample();
+    let path = path.to_str().unwrap();
+    let refused = fsdigest(&["--format", "jsonl", "--max-nodes", "5", path]);
+    assert_eq!(refused.status.code(), Some(2));
+    assert!(refused.stdout.is_empty());
+    let error = String::from_utf8(refused.stderr).unwrap();
+    assert!(error.contains(r#""code":"too_large""#), "{error}");
+    assert!(
+        error.contains("more than 5 files and folders") && error.contains("--max-nodes"),
+        "{error}"
+    );
+
+    assert_eq!(
+        fsdigest(&["--max-nodes", "11", path]).status.code(),
+        Some(0)
+    );
+    assert_eq!(
+        fsdigest(&["--max-nodes", "10", path]).status.code(),
+        Some(2)
+    );
+    assert_eq!(fsdigest(&["--max-nodes=0", path]).status.code(), Some(0));
+}
+
 /// Usage mistakes exit 2.
 #[test]
 fn usage_errors_exit_2() {

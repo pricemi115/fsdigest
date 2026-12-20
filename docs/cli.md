@@ -2,7 +2,8 @@
 
 ```
 fsdigest [--alg md5|sha1|sha224|sha256|sha384|sha512]
-         [--format tree|jsonl|csv-legacy] [--progress] [--dups] [--] <path>...
+         [--format tree|jsonl|csv-legacy] [--progress] [--dups]
+         [--max-nodes <n>] [--] <path>...
 fsdigest --version
 fsdigest --help
 ```
@@ -19,14 +20,15 @@ Options may be written `--alg sha512` or `--alg=sha512`. `--` ends the options, 
 | `--format <name>` | `tree` (default), `jsonl` or `csv-legacy`. |
 | `--dups` | Also list files and folders that share a digest. Not allowed with `csv-legacy`, which is v1's exact report. |
 | `--progress` | Write progress records to standard error. Any format. |
+| `--max-nodes <n>` | Give up if the paths hold more than `n` files and folders (default 5,000,000; `0` means no limit). Links to folders are followed and counted every time they are reached, so a small tree of links can stand for billions of entries; the limit stops that before it uses up the machine. A build that runs into the limit fails with the `too_large` error and no output. |
 
 ## Formats
 
-- **`tree`**: the digest, then an indented tree of names. Folders end in `/`. A node that was not read normally is followed by its status in brackets. With `--dups`, a `Duplicates:` section follows the tree.
-- **`csv-legacy`**: v1's report, byte for byte: `(D|F|B);>` + one space per depth + path + `;` + digest (`undefined` when there is none) + a newline after every line. The only difference from v1 is the documented sibling order.
+- **`tree`**: the digest, then an indented tree of names. Folders end in `/`. A node that was not read normally is followed by its status in brackets. With `--dups`, a `Duplicates:` section follows the tree. File names can hold anything, so control characters, line and paragraph separators and text-direction overrides in names are shown as `\u{1b}`-style escapes (and a backslash is doubled, so the escapes are unambiguous); a hostile name cannot drive the terminal or fake extra lines. `jsonl` escapes the same characters as `\uXXXX`. The same applies to the text of error messages.
+- **`csv-legacy`**: v1's report, byte for byte, with names written exactly as they are. This format is for machines; a file name that holds a newline or an escape sequence is written as it is, as v1 does, so do not show it on a terminal and do not trust its line structure for untrusted trees. Use `jsonl` for those. `(D|F|B);>` + one space per depth + path + `;` + digest (`undefined` when there is none) + a newline after every line. The only difference from v1 is the documented sibling order.
 - **`jsonl`**: one JSON object per line on standard output, described below. This is the interface other programs, such as the PowerShell module, should use.
 
-Paths in every format are written with `/`, on every platform. The root path is printed as given. Siblings are listed folders first, then files, each by the UTF-8 bytes of the name; the elements of a batch keep the order given, folders first.
+Paths in every format are written with `/`, on every platform. A name that is not valid text is shown with `\u{fffd}` in its place, so two such names can look alike; the digests are not affected. The root path is printed as given. Siblings are listed folders first, then files, each by the UTF-8 bytes of the name; the elements of a batch keep the order given, folders first.
 
 ## JSON lines (`--format jsonl`)
 
@@ -68,7 +70,7 @@ A fatal error is one line:
 {"type":"error","code":"not_found","message":"…","path":"…"}
 ```
 
-`code` is `not_found` (a root does not exist), `io` (a root exists but cannot be used), `usage` (a bad command line) or `cancelled`. `path` is `null` when no path applies. With `--format` other than `jsonl`, errors are plain text: `fsdigest: <message>`.
+`code` is `not_found` (a root does not exist), `io` (a root exists but cannot be used), `usage` (a bad command line), `too_large` (more files and folders than `--max-nodes`) or `cancelled`. `path` is `null` when no path applies. With `--format` other than `jsonl`, errors are plain text: `fsdigest: <message>`.
 
 ## Exit status
 

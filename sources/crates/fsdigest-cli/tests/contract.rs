@@ -166,6 +166,71 @@ fn tree_listing_with_dups() {
     );
 }
 
+/// File names that hold terminal escape sequences or newlines cannot reach the
+/// terminal through the listing or the error text, and cannot fake extra
+/// lines; JSON lines escape them too.
+#[cfg(unix)]
+#[test]
+fn hostile_names_are_neutralized() {
+    let scratch = tempfile::tempdir().unwrap();
+    let dir = scratch.path().join("esc");
+    fs::create_dir(&dir).unwrap();
+    fs::write(dir.join("red\u{1b}[31mINJECT"), "x").unwrap();
+    fs::write(dir.join("fake\n00  forged-line"), "y").unwrap();
+    fs::write(dir.join("title\u{1b}]0;PWNED\u{7}"), "z").unwrap();
+    fs::write(dir.join("csi\u{9b}31m"), "c").unwrap();
+    fs::write(dir.join("sep\u{2028}x\u{202e}y"), "s").unwrap();
+    fs::write(dir.join("bs\\u{1b}x"), "b").unwrap();
+    let run = |args: &[&str]| {
+        let output = Command::new(env!("CARGO_BIN_EXE_fsdigest"))
+            .args(args)
+            .arg(&dir)
+            .output()
+            .unwrap();
+        String::from_utf8(output.stdout).unwrap()
+    };
+
+    let listing = run(&["--dups"]);
+    assert!(
+        !listing.contains('\u{1b}') && !listing.contains('\u{7}'),
+        "{listing:?}"
+    );
+    for raw in ['\u{9b}', '\u{2028}', '\u{202e}'] {
+        assert!(!listing.contains(raw), "{listing:?}");
+    }
+    assert_eq!(listing.lines().count(), 9, "{listing:?}");
+    assert!(listing.contains("red\\u{1b}[31mINJECT"));
+    assert!(listing.contains("csi\\u{9b}31m"));
+    assert!(listing.contains("bs\\\\u{1b}x"));
+
+    let json = run(&["--format", "jsonl"]);
+    for raw in ['\u{1b}', '\u{9b}', '\u{2028}', '\u{202e}'] {
+        assert!(!json.contains(raw), "{json:?}");
+    }
+    assert!(json.contains("csi\\u009b31m") && json.contains("sep\\u2028x\\u202ey"));
+    assert_eq!(json.lines().count(), 9);
+
+    let missing = Command::new(env!("CARGO_BIN_EXE_fsdigest"))
+        .arg("no\u{1b}[31msuch")
+        .output()
+        .unwrap();
+    let text = String::from_utf8(missing.stderr).unwrap();
+    assert!(
+        !text.contains('\u{1b}') && text.contains("no\\u{1b}[31msuch"),
+        "{text:?}"
+    );
+
+    let json_error = Command::new(env!("CARGO_BIN_EXE_fsdigest"))
+        .args(["--format", "jsonl", "--bad\u{9b}31m"])
+        .output()
+        .unwrap();
+    let text = String::from_utf8(json_error.stderr).unwrap();
+    assert!(
+        !text.contains('\u{9b}') && text.contains("\\u009b"),
+        "{text:?}"
+    );
+}
+
 /// v1's exact report cannot carry duplicates, so asking for both is a usage error.
 #[test]
 fn dups_with_csv_legacy_is_refused() {
