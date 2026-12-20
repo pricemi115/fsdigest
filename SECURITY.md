@@ -10,8 +10,7 @@ time.
 
 ## Supported versions
 
-There are no releases yet. Once there are, only the latest release receives
-security fixes.
+Only the latest release receives security fixes.
 
 ## Security model
 
