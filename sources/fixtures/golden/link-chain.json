@@ -1,0 +1,183 @@
+{
+  "schema": 1,
+  "case": "link-chain",
+  "description": "Two links pointing at each other: v1 skips both because the operating system refuses to resolve them. fsdigest does the same and reports a link-chain cycle.",
+  "sources": [
+    "link-chain"
+  ],
+  "v1": {
+    "version": "1.1.2",
+    "commit": "229c9f9fc349c55dd3045208e96df0319465e9ff"
+  },
+  "requires": "symlinks",
+  "fsdigestExpect": {
+    "statuses": {
+      "link-chain/x": "cycle (link chain)",
+      "link-chain/y": "cycle (link chain)"
+    }
+  },
+  "results": {
+    "md5": {
+      "build": true,
+      "digest": "DD9DBFC79EBED2F28906AD3BADFED136",
+      "entries": [
+        {
+          "type": "D",
+          "depth": 0,
+          "path": "link-chain",
+          "digest": "DD9DBFC79EBED2F28906AD3BADFED136"
+        },
+        {
+          "type": "F",
+          "depth": 1,
+          "path": "link-chain/ok.txt",
+          "digest": "DD9DBFC79EBED2F28906AD3BADFED136"
+        }
+      ],
+      "duplicates": [
+        {
+          "digest": "DD9DBFC79EBED2F28906AD3BADFED136",
+          "paths": [
+            "link-chain",
+            "link-chain/ok.txt"
+          ]
+        }
+      ]
+    },
+    "sha1": {
+      "build": true,
+      "digest": "A849F5ABA58CEA2AAC7E7454160A76371116AF00",
+      "entries": [
+        {
+          "type": "D",
+          "depth": 0,
+          "path": "link-chain",
+          "digest": "A849F5ABA58CEA2AAC7E7454160A76371116AF00"
+        },
+        {
+          "type": "F",
+          "depth": 1,
+          "path": "link-chain/ok.txt",
+          "digest": "A849F5ABA58CEA2AAC7E7454160A76371116AF00"
+        }
+      ],
+      "duplicates": [
+        {
+          "digest": "A849F5ABA58CEA2AAC7E7454160A76371116AF00",
+          "paths": [
+            "link-chain",
+            "link-chain/ok.txt"
+          ]
+        }
+      ]
+    },
+    "sha224": {
+      "build": true,
+      "digest": "8A19910296BDEAFD6D2013D6962ED147950461C167E899B3CFDFB30B",
+      "entries": [
+        {
+          "type": "D",
+          "depth": 0,
+          "path": "link-chain",
+          "digest": "8A19910296BDEAFD6D2013D6962ED147950461C167E899B3CFDFB30B"
+        },
+        {
+          "type": "F",
+          "depth": 1,
+          "path": "link-chain/ok.txt",
+          "digest": "8A19910296BDEAFD6D2013D6962ED147950461C167E899B3CFDFB30B"
+        }
+      ],
+      "duplicates": [
+        {
+          "digest": "8A19910296BDEAFD6D2013D6962ED147950461C167E899B3CFDFB30B",
+          "paths": [
+            "link-chain",
+            "link-chain/ok.txt"
+          ]
+        }
+      ]
+    },
+    "sha256": {
+      "build": true,
+      "digest": "10E6B2A6F5A4FC43E21CB9C65FFA6FEC6818523BCC485CB00A57B752A7BFAFD2",
+      "entries": [
+        {
+          "type": "D",
+          "depth": 0,
+          "path": "link-chain",
+          "digest": "10E6B2A6F5A4FC43E21CB9C65FFA6FEC6818523BCC485CB00A57B752A7BFAFD2"
+        },
+        {
+          "type": "F",
+          "depth": 1,
+          "path": "link-chain/ok.txt",
+          "digest": "10E6B2A6F5A4FC43E21CB9C65FFA6FEC6818523BCC485CB00A57B752A7BFAFD2"
+        }
+      ],
+      "duplicates": [
+        {
+          "digest": "10E6B2A6F5A4FC43E21CB9C65FFA6FEC6818523BCC485CB00A57B752A7BFAFD2",
+          "paths": [
+            "link-chain",
+            "link-chain/ok.txt"
+          ]
+        }
+      ]
+    },
+    "sha384": {
+      "build": true,
+      "digest": "EBAEE1FCC8966BAB9EA3674E3E4D47B1A72CD1743A0ACAB53F3E836D94B37DEDC89DCE322E22ED4AF9DAA0881EEBAD42",
+      "entries": [
+        {
+          "type": "D",
+          "depth": 0,
+          "path": "link-chain",
+          "digest": "EBAEE1FCC8966BAB9EA3674E3E4D47B1A72CD1743A0ACAB53F3E836D94B37DEDC89DCE322E22ED4AF9DAA0881EEBAD42"
+        },
+        {
+          "type": "F",
+          "depth": 1,
+          "path": "link-chain/ok.txt",
+          "digest": "EBAEE1FCC8966BAB9EA3674E3E4D47B1A72CD1743A0ACAB53F3E836D94B37DEDC89DCE322E22ED4AF9DAA0881EEBAD42"
+        }
+      ],
+      "duplicates": [
+        {
+          "digest": "EBAEE1FCC8966BAB9EA3674E3E4D47B1A72CD1743A0ACAB53F3E836D94B37DEDC89DCE322E22ED4AF9DAA0881EEBAD42",
+          "paths": [
+            "link-chain",
+            "link-chain/ok.txt"
+          ]
+        }
+      ]
+    },
+    "sha512": {
+      "build": true,
+      "digest": "39F19E8E8AA0C21E2E439D18C95AAE081F60725AEDF6E4BC4C8F3B61C080F8C9D9C9C16BA136D933F28B9A8494C34E0A4BF128360AD367EA3F15B41E57CE000D",
+      "entries": [
+        {
+          "type": "D",
+          "depth": 0,
+          "path": "link-chain",
+          "digest": "39F19E8E8AA0C21E2E439D18C95AAE081F60725AEDF6E4BC4C8F3B61C080F8C9D9C9C16BA136D933F28B9A8494C34E0A4BF128360AD367EA3F15B41E57CE000D"
+        },
+        {
+          "type": "F",
+          "depth": 1,
+          "path": "link-chain/ok.txt",
+          "digest": "39F19E8E8AA0C21E2E439D18C95AAE081F60725AEDF6E4BC4C8F3B61C080F8C9D9C9C16BA136D933F28B9A8494C34E0A4BF128360AD367EA3F15B41E57CE000D"
+        }
+      ],
+      "duplicates": [
+        {
+          "digest": "39F19E8E8AA0C21E2E439D18C95AAE081F60725AEDF6E4BC4C8F3B61C080F8C9D9C9C16BA136D933F28B9A8494C34E0A4BF128360AD367EA3F15B41E57CE000D",
+          "paths": [
+            "link-chain",
+            "link-chain/ok.txt"
+          ]
+        }
+      ]
+    }
+  }
+}

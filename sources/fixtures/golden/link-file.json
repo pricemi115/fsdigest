@@ -1,0 +1,213 @@
+{
+  "schema": 1,
+  "case": "link-file",
+  "description": "A symlink to a file in the same folder: followed, so the content counts twice.",
+  "sources": [
+    "link-file"
+  ],
+  "v1": {
+    "version": "1.1.2",
+    "commit": "229c9f9fc349c55dd3045208e96df0319465e9ff"
+  },
+  "requires": "symlinks",
+  "results": {
+    "md5": {
+      "build": true,
+      "digest": "273689B818C3AE9A53090038BE8C0A09",
+      "entries": [
+        {
+          "type": "D",
+          "depth": 0,
+          "path": "link-file",
+          "digest": "273689B818C3AE9A53090038BE8C0A09"
+        },
+        {
+          "type": "F",
+          "depth": 1,
+          "path": "link-file/good",
+          "digest": "4D2EFFD6384FB12C1F8E12E3BB34DCF5"
+        },
+        {
+          "type": "F",
+          "depth": 1,
+          "path": "link-file/target.txt",
+          "digest": "4D2EFFD6384FB12C1F8E12E3BB34DCF5"
+        }
+      ],
+      "duplicates": [
+        {
+          "digest": "4D2EFFD6384FB12C1F8E12E3BB34DCF5",
+          "paths": [
+            "link-file/good",
+            "link-file/target.txt"
+          ]
+        }
+      ]
+    },
+    "sha1": {
+      "build": true,
+      "digest": "FE51965980BF9288F573A172A3F5A8ABD4C77E0A",
+      "entries": [
+        {
+          "type": "D",
+          "depth": 0,
+          "path": "link-file",
+          "digest": "FE51965980BF9288F573A172A3F5A8ABD4C77E0A"
+        },
+        {
+          "type": "F",
+          "depth": 1,
+          "path": "link-file/good",
+          "digest": "A4BF5F2B813602A8D55CA2E86B4EE2F0179C4095"
+        },
+        {
+          "type": "F",
+          "depth": 1,
+          "path": "link-file/target.txt",
+          "digest": "A4BF5F2B813602A8D55CA2E86B4EE2F0179C4095"
+        }
+      ],
+      "duplicates": [
+        {
+          "digest": "A4BF5F2B813602A8D55CA2E86B4EE2F0179C4095",
+          "paths": [
+            "link-file/good",
+            "link-file/target.txt"
+          ]
+        }
+      ]
+    },
+    "sha224": {
+      "build": true,
+      "digest": "5BCFE198AD9B593F8EA8F2DBECF1A2D2974C16D60D417AE339237595",
+      "entries": [
+        {
+          "type": "D",
+          "depth": 0,
+          "path": "link-file",
+          "digest": "5BCFE198AD9B593F8EA8F2DBECF1A2D2974C16D60D417AE339237595"
+        },
+        {
+          "type": "F",
+          "depth": 1,
+          "path": "link-file/good",
+          "digest": "71C584C5E6355FDF0E8F10005C839BA6031293317FA68EA7D6A22414"
+        },
+        {
+          "type": "F",
+          "depth": 1,
+          "path": "link-file/target.txt",
+          "digest": "71C584C5E6355FDF0E8F10005C839BA6031293317FA68EA7D6A22414"
+        }
+      ],
+      "duplicates": [
+        {
+          "digest": "71C584C5E6355FDF0E8F10005C839BA6031293317FA68EA7D6A22414",
+          "paths": [
+            "link-file/good",
+            "link-file/target.txt"
+          ]
+        }
+      ]
+    },
+    "sha256": {
+      "build": true,
+      "digest": "F907D7E51F58044589E48B26CA9272281509C754D113F36D03F659A829C2AD3A",
+      "entries": [
+        {
+          "type": "D",
+          "depth": 0,
+          "path": "link-file",
+          "digest": "F907D7E51F58044589E48B26CA9272281509C754D113F36D03F659A829C2AD3A"
+        },
+        {
+          "type": "F",
+          "depth": 1,
+          "path": "link-file/good",
+          "digest": "1A0FC3E1EC529072C28DBA75551CC6955A8AABA25D987C24825FE7729243C833"
+        },
+        {
+          "type": "F",
+          "depth": 1,
+          "path": "link-file/target.txt",
+          "digest": "1A0FC3E1EC529072C28DBA75551CC6955A8AABA25D987C24825FE7729243C833"
+        }
+      ],
+      "duplicates": [
+        {
+          "digest": "1A0FC3E1EC529072C28DBA75551CC6955A8AABA25D987C24825FE7729243C833",
+          "paths": [
+            "link-file/good",
+            "link-file/target.txt"
+          ]
+        }
+      ]
+    },
+    "sha384": {
+      "build": true,
+      "digest": "EBDBB4736051C20E1F6B48AC3F9F4DFB497FB8125130D7EEAD41993FB18EED40B46DF72DB1791694B13173B9569C6D6B",
+      "entries": [
+        {
+          "type": "D",
+          "depth": 0,
+          "path": "link-file",
+          "digest": "EBDBB4736051C20E1F6B48AC3F9F4DFB497FB8125130D7EEAD41993FB18EED40B46DF72DB1791694B13173B9569C6D6B"
+        },
+        {
+          "type": "F",
+          "depth": 1,
+          "path": "link-file/good",
+          "digest": "663CDC3BAB0FC2784631F3789ABF7E81AF785FDCFBF536AD0A61F04626514F2C9191D6AE66C664E85042BED85D86F70E"
+        },
+        {
+          "type": "F",
+          "depth": 1,
+          "path": "link-file/target.txt",
+          "digest": "663CDC3BAB0FC2784631F3789ABF7E81AF785FDCFBF536AD0A61F04626514F2C9191D6AE66C664E85042BED85D86F70E"
+        }
+      ],
+      "duplicates": [
+        {
+          "digest": "663CDC3BAB0FC2784631F3789ABF7E81AF785FDCFBF536AD0A61F04626514F2C9191D6AE66C664E85042BED85D86F70E",
+          "paths": [
+            "link-file/good",
+            "link-file/target.txt"
+          ]
+        }
+      ]
+    },
+    "sha512": {
+      "build": true,
+      "digest": "510D5A3010965242326815993659DA61A9057CEB93095E328FEF734DD034D2E765E75CEAE5C0615ACD30424E5422C9844285396E1C190CCF4B1AEFF44456081B",
+      "entries": [
+        {
+          "type": "D",
+          "depth": 0,
+          "path": "link-file",
+          "digest": "510D5A3010965242326815993659DA61A9057CEB93095E328FEF734DD034D2E765E75CEAE5C0615ACD30424E5422C9844285396E1C190CCF4B1AEFF44456081B"
+        },
+        {
+          "type": "F",
+          "depth": 1,
+          "path": "link-file/good",
+          "digest": "51955C2E753D791035C487B5DEC52E3AA3649C05CB5B8D0C479ACD7AC850981BCB6E6B0ECE9926DD2E1B157745E55A157D65C36F1C5D68CEFF87307C0153DFC0"
+        },
+        {
+          "type": "F",
+          "depth": 1,
+          "path": "link-file/target.txt",
+          "digest": "51955C2E753D791035C487B5DEC52E3AA3649C05CB5B8D0C479ACD7AC850981BCB6E6B0ECE9926DD2E1B157745E55A157D65C36F1C5D68CEFF87307C0153DFC0"
+        }
+      ],
+      "duplicates": [
+        {
+          "digest": "51955C2E753D791035C487B5DEC52E3AA3649C05CB5B8D0C479ACD7AC850981BCB6E6B0ECE9926DD2E1B157745E55A157D65C36F1C5D68CEFF87307C0153DFC0",
+          "paths": [
+            "link-file/good",
+            "link-file/target.txt"
+          ]
+        }
+      ]
+    }
+  }
+}

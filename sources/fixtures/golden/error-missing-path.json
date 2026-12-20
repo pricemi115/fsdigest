@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "case": "error-missing-path",
+  "description": "A path that does not exist: v1 never settles. fsdigest returns an error.",
+  "sources": [
+    "does-not-exist"
+  ],
+  "v1": {
+    "version": "1.1.2",
+    "commit": "229c9f9fc349c55dd3045208e96df0319465e9ff"
+  },
+  "fsdigestExpect": {
+    "error": "path not found"
+  },
+  "results": {
+    "sha256": {
+      "build": "hang",
+      "digest": "",
+      "entries": [],
+      "duplicates": [],
+      "unhandled": [
+        "Cannot read properties of undefined (reading 'Build')"
+      ]
+    }
+  }
+}

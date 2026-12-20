@@ -1,0 +1,84 @@
+# Trees that cannot be committed to git (empty folders, symlinks, unreadable
+# files, very large files) and are built into a scratch folder before each
+# run of the golden tool or the tests.
+#
+# Format, one operation per line; parent folders are created as needed:
+#   dir <path>
+#   file <path> text <content>        \n and \\ are the only escapes; no newline is added
+#   file <path> gen <size> <seed>     <size> bytes from the generator described in README.md
+#   symlink <path> <target>           <target> is stored as written, relative to the link
+#   chmod <path> <octal mode>         applied last, after everything is created
+# Paths and symlink targets contain no spaces, semicolons or leading dots-and-spaces.
+
+# A folder with nothing in it: no digest.
+dir empty-dir
+
+# Empty folders interleaved with files; the sorted folder names alternate with
+# the file names so the empty folders land between files in directory order.
+dir interleaved-empty/a-empty
+file interleaved-empty/b-file.txt text file b\n
+dir interleaved-empty/c-empty
+file interleaved-empty/d-file.txt text file d\n
+dir interleaved-empty/e-empty
+file interleaved-empty/f-file.txt text file f\n
+dir interleaved-empty/g-empty
+file interleaved-empty/sub/h-file.txt text file h in a subfolder\n
+dir interleaved-empty/sub/i-empty
+dir interleaved-empty/sub/j-empty
+
+# Only empty folders, nested: still no digest.
+dir nested-empty-only/x/y/z
+dir nested-empty-only/w
+
+# One file plus nested empty folders: equals the file's own digest.
+file nested-empty-with-file/only.txt text the only file\n
+dir nested-empty-with-file/x/y/z
+
+# A file larger than 1 MiB whose size is not a multiple of any common read
+# buffer (64 KiB streams, 4 KiB pages), beside a small file.
+file large-file/big.bin gen 1060921 7
+file large-file/small.txt text small beside big\n
+
+# A real Finder metadata file name, which the committed trees cannot hold.
+file hidden-dsstore/.DS_Store text not a real DS_Store\n
+file hidden-dsstore/visible.txt text visible file\n
+
+# A file the current user cannot read.
+file unreadable/ok.txt text readable\n
+file unreadable/secret.txt text unreadable\n
+chmod unreadable/secret.txt 000
+
+# A link to a file inside the same folder.
+file link-file/target.txt text link target\n
+symlink link-file/good target.txt
+
+# A link to a folder.
+file link-dir/real/one.txt text one\n
+file link-dir/real/two.txt text two\n
+symlink link-dir/via real
+
+# Two sibling links to the same folder: not a loop.
+file link-twice/shared/s.txt text shared content\n
+symlink link-twice/l1 shared
+symlink link-twice/l2 shared
+
+# A link whose target does not exist.
+file link-dangling/ok.txt text still here\n
+symlink link-dangling/old missing.txt
+
+# A root path that is itself a link to a folder.
+file link-root/real/one.txt text root one\n
+file link-root/real/two.txt text root two\n
+symlink link-root-link link-root/real
+
+# A chain of links that never resolves.
+file link-chain/ok.txt text chain ok\n
+symlink link-chain/x y
+symlink link-chain/y x
+
+# A link back to an ancestor folder, and the same tree without the link.
+file link-cycle/a/f.txt text cycle file\n
+dir link-cycle/a/b
+symlink link-cycle/a/b/up ../..
+file link-cycle-baseline/a/f.txt text cycle file\n
+dir link-cycle-baseline/a/b

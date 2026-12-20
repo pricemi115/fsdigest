@@ -1,0 +1,182 @@
+{
+  "schema": 1,
+  "case": "unreadable",
+  "description": "A file the user cannot read: v1 drops it silently. fsdigest drops it from the digest and reports it.",
+  "sources": [
+    "unreadable"
+  ],
+  "v1": {
+    "version": "1.1.2",
+    "commit": "229c9f9fc349c55dd3045208e96df0319465e9ff"
+  },
+  "requires": "unreadable",
+  "fsdigestExpect": {
+    "statuses": {
+      "unreadable/secret.txt": "unreadable"
+    }
+  },
+  "results": {
+    "md5": {
+      "build": true,
+      "digest": "4706ED30058A9C1543177851D43FA093",
+      "entries": [
+        {
+          "type": "D",
+          "depth": 0,
+          "path": "unreadable",
+          "digest": "4706ED30058A9C1543177851D43FA093"
+        },
+        {
+          "type": "F",
+          "depth": 1,
+          "path": "unreadable/ok.txt",
+          "digest": "4706ED30058A9C1543177851D43FA093"
+        }
+      ],
+      "duplicates": [
+        {
+          "digest": "4706ED30058A9C1543177851D43FA093",
+          "paths": [
+            "unreadable",
+            "unreadable/ok.txt"
+          ]
+        }
+      ]
+    },
+    "sha1": {
+      "build": true,
+      "digest": "FE903539FA2334C93F9F06B817332D38D2C239FC",
+      "entries": [
+        {
+          "type": "D",
+          "depth": 0,
+          "path": "unreadable",
+          "digest": "FE903539FA2334C93F9F06B817332D38D2C239FC"
+        },
+        {
+          "type": "F",
+          "depth": 1,
+          "path": "unreadable/ok.txt",
+          "digest": "FE903539FA2334C93F9F06B817332D38D2C239FC"
+        }
+      ],
+      "duplicates": [
+        {
+          "digest": "FE903539FA2334C93F9F06B817332D38D2C239FC",
+          "paths": [
+            "unreadable",
+            "unreadable/ok.txt"
+          ]
+        }
+      ]
+    },
+    "sha224": {
+      "build": true,
+      "digest": "F33D3142F758DE8D4364C00FB5678DE7FC1004754084E7D1CA93DB2E",
+      "entries": [
+        {
+          "type": "D",
+          "depth": 0,
+          "path": "unreadable",
+          "digest": "F33D3142F758DE8D4364C00FB5678DE7FC1004754084E7D1CA93DB2E"
+        },
+        {
+          "type": "F",
+          "depth": 1,
+          "path": "unreadable/ok.txt",
+          "digest": "F33D3142F758DE8D4364C00FB5678DE7FC1004754084E7D1CA93DB2E"
+        }
+      ],
+      "duplicates": [
+        {
+          "digest": "F33D3142F758DE8D4364C00FB5678DE7FC1004754084E7D1CA93DB2E",
+          "paths": [
+            "unreadable",
+            "unreadable/ok.txt"
+          ]
+        }
+      ]
+    },
+    "sha256": {
+      "build": true,
+      "digest": "70562A77EC1FCBAFC3E0825CCF7401135B9EE8E151FC737619B26F01971755D3",
+      "entries": [
+        {
+          "type": "D",
+          "depth": 0,
+          "path": "unreadable",
+          "digest": "70562A77EC1FCBAFC3E0825CCF7401135B9EE8E151FC737619B26F01971755D3"
+        },
+        {
+          "type": "F",
+          "depth": 1,
+          "path": "unreadable/ok.txt",
+          "digest": "70562A77EC1FCBAFC3E0825CCF7401135B9EE8E151FC737619B26F01971755D3"
+        }
+      ],
+      "duplicates": [
+        {
+          "digest": "70562A77EC1FCBAFC3E0825CCF7401135B9EE8E151FC737619B26F01971755D3",
+          "paths": [
+            "unreadable",
+            "unreadable/ok.txt"
+          ]
+        }
+      ]
+    },
+    "sha384": {
+      "build": true,
+      "digest": "716165EA7F8823E962DBADA2A1821BBB513F9BA3AD286DF833111DDC137A2DBFC5833C85F53403C860B9E652E69E0FF7",
+      "entries": [
+        {
+          "type": "D",
+          "depth": 0,
+          "path": "unreadable",
+          "digest": "716165EA7F8823E962DBADA2A1821BBB513F9BA3AD286DF833111DDC137A2DBFC5833C85F53403C860B9E652E69E0FF7"
+        },
+        {
+          "type": "F",
+          "depth": 1,
+          "path": "unreadable/ok.txt",
+          "digest": "716165EA7F8823E962DBADA2A1821BBB513F9BA3AD286DF833111DDC137A2DBFC5833C85F53403C860B9E652E69E0FF7"
+        }
+      ],
+      "duplicates": [
+        {
+          "digest": "716165EA7F8823E962DBADA2A1821BBB513F9BA3AD286DF833111DDC137A2DBFC5833C85F53403C860B9E652E69E0FF7",
+          "paths": [
+            "unreadable",
+            "unreadable/ok.txt"
+          ]
+        }
+      ]
+    },
+    "sha512": {
+      "build": true,
+      "digest": "49FB006F2F9524B1D6EA3D52D8B02C6D06A82C9C6F011D2D8319A185AEC52878B6DAEEE0B99DCA0AF8264D1304D60CE513149BDF8F0556E86A89C841C91132E5",
+      "entries": [
+        {
+          "type": "D",
+          "depth": 0,
+          "path": "unreadable",
+          "digest": "49FB006F2F9524B1D6EA3D52D8B02C6D06A82C9C6F011D2D8319A185AEC52878B6DAEEE0B99DCA0AF8264D1304D60CE513149BDF8F0556E86A89C841C91132E5"
+        },
+        {
+          "type": "F",
+          "depth": 1,
+          "path": "unreadable/ok.txt",
+          "digest": "49FB006F2F9524B1D6EA3D52D8B02C6D06A82C9C6F011D2D8319A185AEC52878B6DAEEE0B99DCA0AF8264D1304D60CE513149BDF8F0556E86A89C841C91132E5"
+        }
+      ],
+      "duplicates": [
+        {
+          "digest": "49FB006F2F9524B1D6EA3D52D8B02C6D06A82C9C6F011D2D8319A185AEC52878B6DAEEE0B99DCA0AF8264D1304D60CE513149BDF8F0556E86A89C841C91132E5",
+          "paths": [
+            "unreadable",
+            "unreadable/ok.txt"
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,110 @@
+{
+  "schema": 1,
+  "case": "sample-file",
+  "description": "A single file as the root. v1 reports one line, and its duplicate scan never finishes on a file root.",
+  "sources": [
+    "sample/folder-a/folder-b/bacon_ipsum.txt"
+  ],
+  "v1": {
+    "version": "1.1.2",
+    "commit": "229c9f9fc349c55dd3045208e96df0319465e9ff"
+  },
+  "results": {
+    "md5": {
+      "build": true,
+      "digest": "370853BA20D977BB62BD5E1B0D06855A",
+      "entries": [
+        {
+          "type": "F",
+          "depth": 0,
+          "path": "sample/folder-a/folder-b/bacon_ipsum.txt",
+          "digest": "370853BA20D977BB62BD5E1B0D06855A"
+        }
+      ],
+      "duplicates": "hang",
+      "unhandled": [
+        "t is not iterable"
+      ]
+    },
+    "sha1": {
+      "build": true,
+      "digest": "8870C05D87C940573496233014C4680D94D9B791",
+      "entries": [
+        {
+          "type": "F",
+          "depth": 0,
+          "path": "sample/folder-a/folder-b/bacon_ipsum.txt",
+          "digest": "8870C05D87C940573496233014C4680D94D9B791"
+        }
+      ],
+      "duplicates": "hang",
+      "unhandled": [
+        "t is not iterable"
+      ]
+    },
+    "sha224": {
+      "build": true,
+      "digest": "B1A32563855F324F8AB2A4508F36D7587D8760C64888731EC3611BF0",
+      "entries": [
+        {
+          "type": "F",
+          "depth": 0,
+          "path": "sample/folder-a/folder-b/bacon_ipsum.txt",
+          "digest": "B1A32563855F324F8AB2A4508F36D7587D8760C64888731EC3611BF0"
+        }
+      ],
+      "duplicates": "hang",
+      "unhandled": [
+        "t is not iterable"
+      ]
+    },
+    "sha256": {
+      "build": true,
+      "digest": "136F536EF23C6E50B180731D66A77B4A09947D20BCFA0C536F10951F8FAD1F28",
+      "entries": [
+        {
+          "type": "F",
+          "depth": 0,
+          "path": "sample/folder-a/folder-b/bacon_ipsum.txt",
+          "digest": "136F536EF23C6E50B180731D66A77B4A09947D20BCFA0C536F10951F8FAD1F28"
+        }
+      ],
+      "duplicates": "hang",
+      "unhandled": [
+        "t is not iterable"
+      ]
+    },
+    "sha384": {
+      "build": true,
+      "digest": "6692DF71461C1D0EE352B4504001219C8992917AACBA83307A90E14AA2687E63B800143EC9E107EA13A5578B3BD81E99",
+      "entries": [
+        {
+          "type": "F",
+          "depth": 0,
+          "path": "sample/folder-a/folder-b/bacon_ipsum.txt",
+          "digest": "6692DF71461C1D0EE352B4504001219C8992917AACBA83307A90E14AA2687E63B800143EC9E107EA13A5578B3BD81E99"
+        }
+      ],
+      "duplicates": "hang",
+      "unhandled": [
+        "t is not iterable"
+      ]
+    },
+    "sha512": {
+      "build": true,
+      "digest": "39B17A19D7C64FA9919CCA6B6D4D87438F91AE6606897F9EFC8D9AED6C0D2486ED4166AB473EE7388FB354454C66571F3AC68B41D088BA63700D305B0181AF43",
+      "entries": [
+        {
+          "type": "F",
+          "depth": 0,
+          "path": "sample/folder-a/folder-b/bacon_ipsum.txt",
+          "digest": "39B17A19D7C64FA9919CCA6B6D4D87438F91AE6606897F9EFC8D9AED6C0D2486ED4166AB473EE7388FB354454C66571F3AC68B41D088BA63700D305B0181AF43"
+        }
+      ],
+      "duplicates": "hang",
+      "unhandled": [
+        "t is not iterable"
+      ]
+    }
+  }
+}

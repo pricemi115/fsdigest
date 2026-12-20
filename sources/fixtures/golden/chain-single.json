@@ -1,0 +1,302 @@
+{
+  "schema": 1,
+  "case": "chain-single",
+  "description": "Folders nested three deep around one file: equals the file.",
+  "sources": [
+    "chain-single"
+  ],
+  "v1": {
+    "version": "1.1.2",
+    "commit": "229c9f9fc349c55dd3045208e96df0319465e9ff"
+  },
+  "results": {
+    "md5": {
+      "build": true,
+      "digest": "EBBC9BBABA1A081F92CFCDC6AC86DDF8",
+      "entries": [
+        {
+          "type": "D",
+          "depth": 0,
+          "path": "chain-single",
+          "digest": "EBBC9BBABA1A081F92CFCDC6AC86DDF8"
+        },
+        {
+          "type": "D",
+          "depth": 1,
+          "path": "chain-single/a",
+          "digest": "EBBC9BBABA1A081F92CFCDC6AC86DDF8"
+        },
+        {
+          "type": "D",
+          "depth": 2,
+          "path": "chain-single/a/b",
+          "digest": "EBBC9BBABA1A081F92CFCDC6AC86DDF8"
+        },
+        {
+          "type": "D",
+          "depth": 3,
+          "path": "chain-single/a/b/c",
+          "digest": "EBBC9BBABA1A081F92CFCDC6AC86DDF8"
+        },
+        {
+          "type": "F",
+          "depth": 4,
+          "path": "chain-single/a/b/c/leaf.txt",
+          "digest": "EBBC9BBABA1A081F92CFCDC6AC86DDF8"
+        }
+      ],
+      "duplicates": [
+        {
+          "digest": "EBBC9BBABA1A081F92CFCDC6AC86DDF8",
+          "paths": [
+            "chain-single",
+            "chain-single/a",
+            "chain-single/a/b",
+            "chain-single/a/b/c",
+            "chain-single/a/b/c/leaf.txt"
+          ]
+        }
+      ]
+    },
+    "sha1": {
+      "build": true,
+      "digest": "43AD34F6016A858263913D9F708C75CB1D76CFB7",
+      "entries": [
+        {
+          "type": "D",
+          "depth": 0,
+          "path": "chain-single",
+          "digest": "43AD34F6016A858263913D9F708C75CB1D76CFB7"
+        },
+        {
+          "type": "D",
+          "depth": 1,
+          "path": "chain-single/a",
+          "digest": "43AD34F6016A858263913D9F708C75CB1D76CFB7"
+        },
+        {
+          "type": "D",
+          "depth": 2,
+          "path": "chain-single/a/b",
+          "digest": "43AD34F6016A858263913D9F708C75CB1D76CFB7"
+        },
+        {
+          "type": "D",
+          "depth": 3,
+          "path": "chain-single/a/b/c",
+          "digest": "43AD34F6016A858263913D9F708C75CB1D76CFB7"
+        },
+        {
+          "type": "F",
+          "depth": 4,
+          "path": "chain-single/a/b/c/leaf.txt",
+          "digest": "43AD34F6016A858263913D9F708C75CB1D76CFB7"
+        }
+      ],
+      "duplicates": [
+        {
+          "digest": "43AD34F6016A858263913D9F708C75CB1D76CFB7",
+          "paths": [
+            "chain-single",
+            "chain-single/a",
+            "chain-single/a/b",
+            "chain-single/a/b/c",
+            "chain-single/a/b/c/leaf.txt"
+          ]
+        }
+      ]
+    },
+    "sha224": {
+      "build": true,
+      "digest": "7D87537BBC23B076D194F23811A58FD79844C35E64FEC26DA1CFE49B",
+      "entries": [
+        {
+          "type": "D",
+          "depth": 0,
+          "path": "chain-single",
+          "digest": "7D87537BBC23B076D194F23811A58FD79844C35E64FEC26DA1CFE49B"
+        },
+        {
+          "type": "D",
+          "depth": 1,
+          "path": "chain-single/a",
+          "digest": "7D87537BBC23B076D194F23811A58FD79844C35E64FEC26DA1CFE49B"
+        },
+        {
+          "type": "D",
+          "depth": 2,
+          "path": "chain-single/a/b",
+          "digest": "7D87537BBC23B076D194F23811A58FD79844C35E64FEC26DA1CFE49B"
+        },
+        {
+          "type": "D",
+          "depth": 3,
+          "path": "chain-single/a/b/c",
+          "digest": "7D87537BBC23B076D194F23811A58FD79844C35E64FEC26DA1CFE49B"
+        },
+        {
+          "type": "F",
+          "depth": 4,
+          "path": "chain-single/a/b/c/leaf.txt",
+          "digest": "7D87537BBC23B076D194F23811A58FD79844C35E64FEC26DA1CFE49B"
+        }
+      ],
+      "duplicates": [
+        {
+          "digest": "7D87537BBC23B076D194F23811A58FD79844C35E64FEC26DA1CFE49B",
+          "paths": [
+            "chain-single",
+            "chain-single/a",
+            "chain-single/a/b",
+            "chain-single/a/b/c",
+            "chain-single/a/b/c/leaf.txt"
+          ]
+        }
+      ]
+    },
+    "sha256": {
+      "build": true,
+      "digest": "E7529AC8B8EAE580840A941A9CDFCD60BDDFE139D646AB32488BF46797B13B98",
+      "entries": [
+        {
+          "type": "D",
+          "depth": 0,
+          "path": "chain-single",
+          "digest": "E7529AC8B8EAE580840A941A9CDFCD60BDDFE139D646AB32488BF46797B13B98"
+        },
+        {
+          "type": "D",
+          "depth": 1,
+          "path": "chain-single/a",
+          "digest": "E7529AC8B8EAE580840A941A9CDFCD60BDDFE139D646AB32488BF46797B13B98"
+        },
+        {
+          "type": "D",
+          "depth": 2,
+          "path": "chain-single/a/b",
+          "digest": "E7529AC8B8EAE580840A941A9CDFCD60BDDFE139D646AB32488BF46797B13B98"
+        },
+        {
+          "type": "D",
+          "depth": 3,
+          "path": "chain-single/a/b/c",
+          "digest": "E7529AC8B8EAE580840A941A9CDFCD60BDDFE139D646AB32488BF46797B13B98"
+        },
+        {
+          "type": "F",
+          "depth": 4,
+          "path": "chain-single/a/b/c/leaf.txt",
+          "digest": "E7529AC8B8EAE580840A941A9CDFCD60BDDFE139D646AB32488BF46797B13B98"
+        }
+      ],
+      "duplicates": [
+        {
+          "digest": "E7529AC8B8EAE580840A941A9CDFCD60BDDFE139D646AB32488BF46797B13B98",
+          "paths": [
+            "chain-single",
+            "chain-single/a",
+            "chain-single/a/b",
+            "chain-single/a/b/c",
+            "chain-single/a/b/c/leaf.txt"
+          ]
+        }
+      ]
+    },
+    "sha384": {
+      "build": true,
+      "digest": "EBD23AA093E4BF9579EE34E9B4D1F7ED3F1A5B5F621018FBCA7F43D06F4548FD1320F496CB1366AC3B01A3422351D115",
+      "entries": [
+        {
+          "type": "D",
+          "depth": 0,
+          "path": "chain-single",
+          "digest": "EBD23AA093E4BF9579EE34E9B4D1F7ED3F1A5B5F621018FBCA7F43D06F4548FD1320F496CB1366AC3B01A3422351D115"
+        },
+        {
+          "type": "D",
+          "depth": 1,
+          "path": "chain-single/a",
+          "digest": "EBD23AA093E4BF9579EE34E9B4D1F7ED3F1A5B5F621018FBCA7F43D06F4548FD1320F496CB1366AC3B01A3422351D115"
+        },
+        {
+          "type": "D",
+          "depth": 2,
+          "path": "chain-single/a/b",
+          "digest": "EBD23AA093E4BF9579EE34E9B4D1F7ED3F1A5B5F621018FBCA7F43D06F4548FD1320F496CB1366AC3B01A3422351D115"
+        },
+        {
+          "type": "D",
+          "depth": 3,
+          "path": "chain-single/a/b/c",
+          "digest": "EBD23AA093E4BF9579EE34E9B4D1F7ED3F1A5B5F621018FBCA7F43D06F4548FD1320F496CB1366AC3B01A3422351D115"
+        },
+        {
+          "type": "F",
+          "depth": 4,
+          "path": "chain-single/a/b/c/leaf.txt",
+          "digest": "EBD23AA093E4BF9579EE34E9B4D1F7ED3F1A5B5F621018FBCA7F43D06F4548FD1320F496CB1366AC3B01A3422351D115"
+        }
+      ],
+      "duplicates": [
+        {
+          "digest": "EBD23AA093E4BF9579EE34E9B4D1F7ED3F1A5B5F621018FBCA7F43D06F4548FD1320F496CB1366AC3B01A3422351D115",
+          "paths": [
+            "chain-single",
+            "chain-single/a",
+            "chain-single/a/b",
+            "chain-single/a/b/c",
+            "chain-single/a/b/c/leaf.txt"
+          ]
+        }
+      ]
+    },
+    "sha512": {
+      "build": true,
+      "digest": "3046F728E37E4266E349F331842C426E4DA1061561D2973D0F6EFB4AA898B3AACBA0A768A35503D67A5CA18086CEF08673B5F4DADEFDA2032303BA76ED5A3478",
+      "entries": [
+        {
+          "type": "D",
+          "depth": 0,
+          "path": "chain-single",
+          "digest": "3046F728E37E4266E349F331842C426E4DA1061561D2973D0F6EFB4AA898B3AACBA0A768A35503D67A5CA18086CEF08673B5F4DADEFDA2032303BA76ED5A3478"
+        },
+        {
+          "type": "D",
+          "depth": 1,
+          "path": "chain-single/a",
+          "digest": "3046F728E37E4266E349F331842C426E4DA1061561D2973D0F6EFB4AA898B3AACBA0A768A35503D67A5CA18086CEF08673B5F4DADEFDA2032303BA76ED5A3478"
+        },
+        {
+          "type": "D",
+          "depth": 2,
+          "path": "chain-single/a/b",
+          "digest": "3046F728E37E4266E349F331842C426E4DA1061561D2973D0F6EFB4AA898B3AACBA0A768A35503D67A5CA18086CEF08673B5F4DADEFDA2032303BA76ED5A3478"
+        },
+        {
+          "type": "D",
+          "depth": 3,
+          "path": "chain-single/a/b/c",
+          "digest": "3046F728E37E4266E349F331842C426E4DA1061561D2973D0F6EFB4AA898B3AACBA0A768A35503D67A5CA18086CEF08673B5F4DADEFDA2032303BA76ED5A3478"
+        },
+        {
+          "type": "F",
+          "depth": 4,
+          "path": "chain-single/a/b/c/leaf.txt",
+          "digest": "3046F728E37E4266E349F331842C426E4DA1061561D2973D0F6EFB4AA898B3AACBA0A768A35503D67A5CA18086CEF08673B5F4DADEFDA2032303BA76ED5A3478"
+        }
+      ],
+      "duplicates": [
+        {
+          "digest": "3046F728E37E4266E349F331842C426E4DA1061561D2973D0F6EFB4AA898B3AACBA0A768A35503D67A5CA18086CEF08673B5F4DADEFDA2032303BA76ED5A3478",
+          "paths": [
+            "chain-single",
+            "chain-single/a",
+            "chain-single/a/b",
+            "chain-single/a/b/c",
+            "chain-single/a/b/c/leaf.txt"
+          ]
+        }
+      ]
+    }
+  }
+}

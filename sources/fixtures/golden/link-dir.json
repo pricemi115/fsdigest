@@ -1,0 +1,441 @@
+{
+  "schema": 1,
+  "case": "link-dir",
+  "description": "A symlink to a sibling folder: followed, so the folder counts twice.",
+  "sources": [
+    "link-dir"
+  ],
+  "v1": {
+    "version": "1.1.2",
+    "commit": "229c9f9fc349c55dd3045208e96df0319465e9ff"
+  },
+  "requires": "symlinks",
+  "results": {
+    "md5": {
+      "build": true,
+      "digest": "2E7B00FBF074AAE5EF94918A1CBF248A",
+      "entries": [
+        {
+          "type": "D",
+          "depth": 0,
+          "path": "link-dir",
+          "digest": "2E7B00FBF074AAE5EF94918A1CBF248A"
+        },
+        {
+          "type": "D",
+          "depth": 1,
+          "path": "link-dir/real",
+          "digest": "F1DB97A621F69A7554788A90D91ACCBF"
+        },
+        {
+          "type": "F",
+          "depth": 2,
+          "path": "link-dir/real/one.txt",
+          "digest": "5BBF5A52328E7439AE6E719DFE712200"
+        },
+        {
+          "type": "F",
+          "depth": 2,
+          "path": "link-dir/real/two.txt",
+          "digest": "C193497A1A06B2C72230E6146FF47080"
+        },
+        {
+          "type": "D",
+          "depth": 1,
+          "path": "link-dir/via",
+          "digest": "F1DB97A621F69A7554788A90D91ACCBF"
+        },
+        {
+          "type": "F",
+          "depth": 2,
+          "path": "link-dir/via/one.txt",
+          "digest": "5BBF5A52328E7439AE6E719DFE712200"
+        },
+        {
+          "type": "F",
+          "depth": 2,
+          "path": "link-dir/via/two.txt",
+          "digest": "C193497A1A06B2C72230E6146FF47080"
+        }
+      ],
+      "duplicates": [
+        {
+          "digest": "F1DB97A621F69A7554788A90D91ACCBF",
+          "paths": [
+            "link-dir/real",
+            "link-dir/via"
+          ]
+        },
+        {
+          "digest": "5BBF5A52328E7439AE6E719DFE712200",
+          "paths": [
+            "link-dir/real/one.txt",
+            "link-dir/via/one.txt"
+          ]
+        },
+        {
+          "digest": "C193497A1A06B2C72230E6146FF47080",
+          "paths": [
+            "link-dir/real/two.txt",
+            "link-dir/via/two.txt"
+          ]
+        }
+      ]
+    },
+    "sha1": {
+      "build": true,
+      "digest": "6EB62C23E0316952DA7B58337B3DD16A13C893DB",
+      "entries": [
+        {
+          "type": "D",
+          "depth": 0,
+          "path": "link-dir",
+          "digest": "6EB62C23E0316952DA7B58337B3DD16A13C893DB"
+        },
+        {
+          "type": "D",
+          "depth": 1,
+          "path": "link-dir/real",
+          "digest": "986C59F5B92B477975979A410BC187861885FEDA"
+        },
+        {
+          "type": "F",
+          "depth": 2,
+          "path": "link-dir/real/one.txt",
+          "digest": "C7059BB19433CC3CABAA6236C83D56668A843DD2"
+        },
+        {
+          "type": "F",
+          "depth": 2,
+          "path": "link-dir/real/two.txt",
+          "digest": "7BBEF45B3BC70855010E02460717643125C3BECA"
+        },
+        {
+          "type": "D",
+          "depth": 1,
+          "path": "link-dir/via",
+          "digest": "986C59F5B92B477975979A410BC187861885FEDA"
+        },
+        {
+          "type": "F",
+          "depth": 2,
+          "path": "link-dir/via/one.txt",
+          "digest": "C7059BB19433CC3CABAA6236C83D56668A843DD2"
+        },
+        {
+          "type": "F",
+          "depth": 2,
+          "path": "link-dir/via/two.txt",
+          "digest": "7BBEF45B3BC70855010E02460717643125C3BECA"
+        }
+      ],
+      "duplicates": [
+        {
+          "digest": "986C59F5B92B477975979A410BC187861885FEDA",
+          "paths": [
+            "link-dir/real",
+            "link-dir/via"
+          ]
+        },
+        {
+          "digest": "C7059BB19433CC3CABAA6236C83D56668A843DD2",
+          "paths": [
+            "link-dir/real/one.txt",
+            "link-dir/via/one.txt"
+          ]
+        },
+        {
+          "digest": "7BBEF45B3BC70855010E02460717643125C3BECA",
+          "paths": [
+            "link-dir/real/two.txt",
+            "link-dir/via/two.txt"
+          ]
+        }
+      ]
+    },
+    "sha224": {
+      "build": true,
+      "digest": "23745401E56EF560A387DC33CCC3CA9BF2F11B8956EE76DD3FBF0E74",
+      "entries": [
+        {
+          "type": "D",
+          "depth": 0,
+          "path": "link-dir",
+          "digest": "23745401E56EF560A387DC33CCC3CA9BF2F11B8956EE76DD3FBF0E74"
+        },
+        {
+          "type": "D",
+          "depth": 1,
+          "path": "link-dir/real",
+          "digest": "DBDE7A5BCFE0ECF1633BBBCB49AEC719880541EEA79566071BC98A15"
+        },
+        {
+          "type": "F",
+          "depth": 2,
+          "path": "link-dir/real/one.txt",
+          "digest": "FC77D07BB033D3CCEA33B7FB4C94B00E0B6E0C75EC40D31F2AC5DC06"
+        },
+        {
+          "type": "F",
+          "depth": 2,
+          "path": "link-dir/real/two.txt",
+          "digest": "DDC7E3A4698212534F12C67C2AC02184C518546E56C264D42CAE1888"
+        },
+        {
+          "type": "D",
+          "depth": 1,
+          "path": "link-dir/via",
+          "digest": "DBDE7A5BCFE0ECF1633BBBCB49AEC719880541EEA79566071BC98A15"
+        },
+        {
+          "type": "F",
+          "depth": 2,
+          "path": "link-dir/via/one.txt",
+          "digest": "FC77D07BB033D3CCEA33B7FB4C94B00E0B6E0C75EC40D31F2AC5DC06"
+        },
+        {
+          "type": "F",
+          "depth": 2,
+          "path": "link-dir/via/two.txt",
+          "digest": "DDC7E3A4698212534F12C67C2AC02184C518546E56C264D42CAE1888"
+        }
+      ],
+      "duplicates": [
+        {
+          "digest": "DBDE7A5BCFE0ECF1633BBBCB49AEC719880541EEA79566071BC98A15",
+          "paths": [
+            "link-dir/real",
+            "link-dir/via"
+          ]
+        },
+        {
+          "digest": "FC77D07BB033D3CCEA33B7FB4C94B00E0B6E0C75EC40D31F2AC5DC06",
+          "paths": [
+            "link-dir/real/one.txt",
+            "link-dir/via/one.txt"
+          ]
+        },
+        {
+          "digest": "DDC7E3A4698212534F12C67C2AC02184C518546E56C264D42CAE1888",
+          "paths": [
+            "link-dir/real/two.txt",
+            "link-dir/via/two.txt"
+          ]
+        }
+      ]
+    },
+    "sha256": {
+      "build": true,
+      "digest": "97D431FC93F2AF6B4EF2148EBF4A32880B3E5604BE8B49BCF3E4A7A817DFD8BE",
+      "entries": [
+        {
+          "type": "D",
+          "depth": 0,
+          "path": "link-dir",
+          "digest": "97D431FC93F2AF6B4EF2148EBF4A32880B3E5604BE8B49BCF3E4A7A817DFD8BE"
+        },
+        {
+          "type": "D",
+          "depth": 1,
+          "path": "link-dir/real",
+          "digest": "48B99426EBFFEDF803EF42D943EEDF0F10133493015C639AC3678D3CE8429B82"
+        },
+        {
+          "type": "F",
+          "depth": 2,
+          "path": "link-dir/real/one.txt",
+          "digest": "2C8B08DA5CE60398E1F19AF0E5DCCC744DF274B826ABE585EABA68C525434806"
+        },
+        {
+          "type": "F",
+          "depth": 2,
+          "path": "link-dir/real/two.txt",
+          "digest": "27DD8ED44A83FF94D557F9FD0412ED5A8CBCA69EA04922D88C01184A07300A5A"
+        },
+        {
+          "type": "D",
+          "depth": 1,
+          "path": "link-dir/via",
+          "digest": "48B99426EBFFEDF803EF42D943EEDF0F10133493015C639AC3678D3CE8429B82"
+        },
+        {
+          "type": "F",
+          "depth": 2,
+          "path": "link-dir/via/one.txt",
+          "digest": "2C8B08DA5CE60398E1F19AF0E5DCCC744DF274B826ABE585EABA68C525434806"
+        },
+        {
+          "type": "F",
+          "depth": 2,
+          "path": "link-dir/via/two.txt",
+          "digest": "27DD8ED44A83FF94D557F9FD0412ED5A8CBCA69EA04922D88C01184A07300A5A"
+        }
+      ],
+      "duplicates": [
+        {
+          "digest": "48B99426EBFFEDF803EF42D943EEDF0F10133493015C639AC3678D3CE8429B82",
+          "paths": [
+            "link-dir/real",
+            "link-dir/via"
+          ]
+        },
+        {
+          "digest": "2C8B08DA5CE60398E1F19AF0E5DCCC744DF274B826ABE585EABA68C525434806",
+          "paths": [
+            "link-dir/real/one.txt",
+            "link-dir/via/one.txt"
+          ]
+        },
+        {
+          "digest": "27DD8ED44A83FF94D557F9FD0412ED5A8CBCA69EA04922D88C01184A07300A5A",
+          "paths": [
+            "link-dir/real/two.txt",
+            "link-dir/via/two.txt"
+          ]
+        }
+      ]
+    },
+    "sha384": {
+      "build": true,
+      "digest": "701691FBBD005642778C1044095064315BC3A98F6CC5E7014B9D1E2D2B2636E68D000B2B74FC22D9E434F74B128677FA",
+      "entries": [
+        {
+          "type": "D",
+          "depth": 0,
+          "path": "link-dir",
+          "digest": "701691FBBD005642778C1044095064315BC3A98F6CC5E7014B9D1E2D2B2636E68D000B2B74FC22D9E434F74B128677FA"
+        },
+        {
+          "type": "D",
+          "depth": 1,
+          "path": "link-dir/real",
+          "digest": "7A4667A2021ACD91E2D79A5FC778D28F34F12776AC55749CE25E9470CBD02C300EDE6D52E47367DF88A8D0BA5C9BFE1E"
+        },
+        {
+          "type": "F",
+          "depth": 2,
+          "path": "link-dir/real/one.txt",
+          "digest": "26EF118F2F89EEF186C8FE55AFA74B6E103E487BE838239E6B3AB41C4F914A0BBB19566B92BB3D64E0AE0F894DBC3789"
+        },
+        {
+          "type": "F",
+          "depth": 2,
+          "path": "link-dir/real/two.txt",
+          "digest": "ECB4963E6992538D78509EB8FCE31AB813301C1AA970F5741264C32CC8C4BEC064BEFB298973688CAF5504B6FE31BD16"
+        },
+        {
+          "type": "D",
+          "depth": 1,
+          "path": "link-dir/via",
+          "digest": "7A4667A2021ACD91E2D79A5FC778D28F34F12776AC55749CE25E9470CBD02C300EDE6D52E47367DF88A8D0BA5C9BFE1E"
+        },
+        {
+          "type": "F",
+          "depth": 2,
+          "path": "link-dir/via/one.txt",
+          "digest": "26EF118F2F89EEF186C8FE55AFA74B6E103E487BE838239E6B3AB41C4F914A0BBB19566B92BB3D64E0AE0F894DBC3789"
+        },
+        {
+          "type": "F",
+          "depth": 2,
+          "path": "link-dir/via/two.txt",
+          "digest": "ECB4963E6992538D78509EB8FCE31AB813301C1AA970F5741264C32CC8C4BEC064BEFB298973688CAF5504B6FE31BD16"
+        }
+      ],
+      "duplicates": [
+        {
+          "digest": "7A4667A2021ACD91E2D79A5FC778D28F34F12776AC55749CE25E9470CBD02C300EDE6D52E47367DF88A8D0BA5C9BFE1E",
+          "paths": [
+            "link-dir/real",
+            "link-dir/via"
+          ]
+        },
+        {
+          "digest": "26EF118F2F89EEF186C8FE55AFA74B6E103E487BE838239E6B3AB41C4F914A0BBB19566B92BB3D64E0AE0F894DBC3789",
+          "paths": [
+            "link-dir/real/one.txt",
+            "link-dir/via/one.txt"
+          ]
+        },
+        {
+          "digest": "ECB4963E6992538D78509EB8FCE31AB813301C1AA970F5741264C32CC8C4BEC064BEFB298973688CAF5504B6FE31BD16",
+          "paths": [
+            "link-dir/real/two.txt",
+            "link-dir/via/two.txt"
+          ]
+        }
+      ]
+    },
+    "sha512": {
+      "build": true,
+      "digest": "FE5BFE88FBBFF4B2E5F98B443DA19215BDE8F5469653E7B548D56CA37680CD9D0A7A20559341D6B2B021D1D932D787276A052A2806239B75DB1F2A04A75400F4",
+      "entries": [
+        {
+          "type": "D",
+          "depth": 0,
+          "path": "link-dir",
+          "digest": "FE5BFE88FBBFF4B2E5F98B443DA19215BDE8F5469653E7B548D56CA37680CD9D0A7A20559341D6B2B021D1D932D787276A052A2806239B75DB1F2A04A75400F4"
+        },
+        {
+          "type": "D",
+          "depth": 1,
+          "path": "link-dir/real",
+          "digest": "1F7864987BCCBFF2FFAA1BD40742A838E72F5397D9BDB3B09B2185CE1DA4F24F236A0A9224C027C4807C2313F0797732035D0B321C4FD77BE3CBF1F853C95BA1"
+        },
+        {
+          "type": "F",
+          "depth": 2,
+          "path": "link-dir/real/one.txt",
+          "digest": "07E41CCB166D21A5327D5A2AE1BB48192B8470E1357266C9D119C294CB1E95978569472C9DE64FB6D93CBD4DD0AED0BF1E7C47FD1920DE17B038A08A85EB4FA1"
+        },
+        {
+          "type": "F",
+          "depth": 2,
+          "path": "link-dir/real/two.txt",
+          "digest": "9FEF2458EE1A9277925614272ADFE60872F4C1BF02EECCE7276166957D1AB30F65CF5C8065A294BF1B13E3C3589BA936A3B5DB911572E30DFCB200EF71AD33D5"
+        },
+        {
+          "type": "D",
+          "depth": 1,
+          "path": "link-dir/via",
+          "digest": "1F7864987BCCBFF2FFAA1BD40742A838E72F5397D9BDB3B09B2185CE1DA4F24F236A0A9224C027C4807C2313F0797732035D0B321C4FD77BE3CBF1F853C95BA1"
+        },
+        {
+          "type": "F",
+          "depth": 2,
+          "path": "link-dir/via/one.txt",
+          "digest": "07E41CCB166D21A5327D5A2AE1BB48192B8470E1357266C9D119C294CB1E95978569472C9DE64FB6D93CBD4DD0AED0BF1E7C47FD1920DE17B038A08A85EB4FA1"
+        },
+        {
+          "type": "F",
+          "depth": 2,
+          "path": "link-dir/via/two.txt",
+          "digest": "9FEF2458EE1A9277925614272ADFE60872F4C1BF02EECCE7276166957D1AB30F65CF5C8065A294BF1B13E3C3589BA936A3B5DB911572E30DFCB200EF71AD33D5"
+        }
+      ],
+      "duplicates": [
+        {
+          "digest": "1F7864987BCCBFF2FFAA1BD40742A838E72F5397D9BDB3B09B2185CE1DA4F24F236A0A9224C027C4807C2313F0797732035D0B321C4FD77BE3CBF1F853C95BA1",
+          "paths": [
+            "link-dir/real",
+            "link-dir/via"
+          ]
+        },
+        {
+          "digest": "07E41CCB166D21A5327D5A2AE1BB48192B8470E1357266C9D119C294CB1E95978569472C9DE64FB6D93CBD4DD0AED0BF1E7C47FD1920DE17B038A08A85EB4FA1",
+          "paths": [
+            "link-dir/real/one.txt",
+            "link-dir/via/one.txt"
+          ]
+        },
+        {
+          "digest": "9FEF2458EE1A9277925614272ADFE60872F4C1BF02EECCE7276166957D1AB30F65CF5C8065A294BF1B13E3C3589BA936A3B5DB911572E30DFCB200EF71AD33D5",
+          "paths": [
+            "link-dir/real/two.txt",
+            "link-dir/via/two.txt"
+          ]
+        }
+      ]
+    }
+  }
+}

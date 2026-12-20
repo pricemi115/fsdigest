@@ -1,0 +1,110 @@
+{
+  "schema": 1,
+  "case": "empty-file",
+  "description": "A zero-byte file as the root.",
+  "sources": [
+    "dup-content/empty-1.bin"
+  ],
+  "v1": {
+    "version": "1.1.2",
+    "commit": "229c9f9fc349c55dd3045208e96df0319465e9ff"
+  },
+  "results": {
+    "md5": {
+      "build": true,
+      "digest": "D41D8CD98F00B204E9800998ECF8427E",
+      "entries": [
+        {
+          "type": "F",
+          "depth": 0,
+          "path": "dup-content/empty-1.bin",
+          "digest": "D41D8CD98F00B204E9800998ECF8427E"
+        }
+      ],
+      "duplicates": "hang",
+      "unhandled": [
+        "t is not iterable"
+      ]
+    },
+    "sha1": {
+      "build": true,
+      "digest": "DA39A3EE5E6B4B0D3255BFEF95601890AFD80709",
+      "entries": [
+        {
+          "type": "F",
+          "depth": 0,
+          "path": "dup-content/empty-1.bin",
+          "digest": "DA39A3EE5E6B4B0D3255BFEF95601890AFD80709"
+        }
+      ],
+      "duplicates": "hang",
+      "unhandled": [
+        "t is not iterable"
+      ]
+    },
+    "sha224": {
+      "build": true,
+      "digest": "D14A028C2A3A2BC9476102BB288234C415A2B01F828EA62AC5B3E42F",
+      "entries": [
+        {
+          "type": "F",
+          "depth": 0,
+          "path": "dup-content/empty-1.bin",
+          "digest": "D14A028C2A3A2BC9476102BB288234C415A2B01F828EA62AC5B3E42F"
+        }
+      ],
+      "duplicates": "hang",
+      "unhandled": [
+        "t is not iterable"
+      ]
+    },
+    "sha256": {
+      "build": true,
+      "digest": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+      "entries": [
+        {
+          "type": "F",
+          "depth": 0,
+          "path": "dup-content/empty-1.bin",
+          "digest": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+        }
+      ],
+      "duplicates": "hang",
+      "unhandled": [
+        "t is not iterable"
+      ]
+    },
+    "sha384": {
+      "build": true,
+      "digest": "38B060A751AC96384CD9327EB1B1E36A21FDB71114BE07434C0CC7BF63F6E1DA274EDEBFE76F65FBD51AD2F14898B95B",
+      "entries": [
+        {
+          "type": "F",
+          "depth": 0,
+          "path": "dup-content/empty-1.bin",
+          "digest": "38B060A751AC96384CD9327EB1B1E36A21FDB71114BE07434C0CC7BF63F6E1DA274EDEBFE76F65FBD51AD2F14898B95B"
+        }
+      ],
+      "duplicates": "hang",
+      "unhandled": [
+        "t is not iterable"
+      ]
+    },
+    "sha512": {
+      "build": true,
+      "digest": "CF83E1357EEFB8BDF1542850D66D8007D620E4050B5715DC83F4A921D36CE9CE47D0D13C5D85F2B0FF8318D2877EEC2F63B931BD47417A81A538327AF927DA3E",
+      "entries": [
+        {
+          "type": "F",
+          "depth": 0,
+          "path": "dup-content/empty-1.bin",
+          "digest": "CF83E1357EEFB8BDF1542850D66D8007D620E4050B5715DC83F4A921D36CE9CE47D0D13C5D85F2B0FF8318D2877EEC2F63B931BD47417A81A538327AF927DA3E"
+        }
+      ],
+      "duplicates": "hang",
+      "unhandled": [
+        "t is not iterable"
+      ]
+    }
+  }
+}

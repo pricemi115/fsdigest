@@ -1,0 +1,332 @@
+{
+  "schema": 1,
+  "case": "nested-empty-with-file",
+  "description": "One file plus nested empty folders: equals the file.",
+  "sources": [
+    "nested-empty-with-file"
+  ],
+  "v1": {
+    "version": "1.1.2",
+    "commit": "229c9f9fc349c55dd3045208e96df0319465e9ff"
+  },
+  "results": {
+    "md5": {
+      "build": true,
+      "digest": "55E3D20C5F0F395BF514C87B650A2AE7",
+      "entries": [
+        {
+          "type": "D",
+          "depth": 0,
+          "path": "nested-empty-with-file",
+          "digest": "55E3D20C5F0F395BF514C87B650A2AE7"
+        },
+        {
+          "type": "D",
+          "depth": 1,
+          "path": "nested-empty-with-file/x",
+          "digest": null
+        },
+        {
+          "type": "D",
+          "depth": 2,
+          "path": "nested-empty-with-file/x/y",
+          "digest": null
+        },
+        {
+          "type": "D",
+          "depth": 3,
+          "path": "nested-empty-with-file/x/y/z",
+          "digest": null
+        },
+        {
+          "type": "F",
+          "depth": 1,
+          "path": "nested-empty-with-file/only.txt",
+          "digest": "55E3D20C5F0F395BF514C87B650A2AE7"
+        }
+      ],
+      "duplicates": [
+        {
+          "digest": "55E3D20C5F0F395BF514C87B650A2AE7",
+          "paths": [
+            "nested-empty-with-file",
+            "nested-empty-with-file/only.txt"
+          ]
+        },
+        {
+          "digest": null,
+          "paths": [
+            "nested-empty-with-file/x",
+            "nested-empty-with-file/x/y",
+            "nested-empty-with-file/x/y/z"
+          ]
+        }
+      ]
+    },
+    "sha1": {
+      "build": true,
+      "digest": "1AEAF4E7E1FF8578C6863A855540D2813B8D828C",
+      "entries": [
+        {
+          "type": "D",
+          "depth": 0,
+          "path": "nested-empty-with-file",
+          "digest": "1AEAF4E7E1FF8578C6863A855540D2813B8D828C"
+        },
+        {
+          "type": "D",
+          "depth": 1,
+          "path": "nested-empty-with-file/x",
+          "digest": null
+        },
+        {
+          "type": "D",
+          "depth": 2,
+          "path": "nested-empty-with-file/x/y",
+          "digest": null
+        },
+        {
+          "type": "D",
+          "depth": 3,
+          "path": "nested-empty-with-file/x/y/z",
+          "digest": null
+        },
+        {
+          "type": "F",
+          "depth": 1,
+          "path": "nested-empty-with-file/only.txt",
+          "digest": "1AEAF4E7E1FF8578C6863A855540D2813B8D828C"
+        }
+      ],
+      "duplicates": [
+        {
+          "digest": "1AEAF4E7E1FF8578C6863A855540D2813B8D828C",
+          "paths": [
+            "nested-empty-with-file",
+            "nested-empty-with-file/only.txt"
+          ]
+        },
+        {
+          "digest": null,
+          "paths": [
+            "nested-empty-with-file/x",
+            "nested-empty-with-file/x/y",
+            "nested-empty-with-file/x/y/z"
+          ]
+        }
+      ]
+    },
+    "sha224": {
+      "build": true,
+      "digest": "E545A929E0BB478C7C5D0B5807ED0D25FD17A17D085F9E5BF30FBB3B",
+      "entries": [
+        {
+          "type": "D",
+          "depth": 0,
+          "path": "nested-empty-with-file",
+          "digest": "E545A929E0BB478C7C5D0B5807ED0D25FD17A17D085F9E5BF30FBB3B"
+        },
+        {
+          "type": "D",
+          "depth": 1,
+          "path": "nested-empty-with-file/x",
+          "digest": null
+        },
+        {
+          "type": "D",
+          "depth": 2,
+          "path": "nested-empty-with-file/x/y",
+          "digest": null
+        },
+        {
+          "type": "D",
+          "depth": 3,
+          "path": "nested-empty-with-file/x/y/z",
+          "digest": null
+        },
+        {
+          "type": "F",
+          "depth": 1,
+          "path": "nested-empty-with-file/only.txt",
+          "digest": "E545A929E0BB478C7C5D0B5807ED0D25FD17A17D085F9E5BF30FBB3B"
+        }
+      ],
+      "duplicates": [
+        {
+          "digest": "E545A929E0BB478C7C5D0B5807ED0D25FD17A17D085F9E5BF30FBB3B",
+          "paths": [
+            "nested-empty-with-file",
+            "nested-empty-with-file/only.txt"
+          ]
+        },
+        {
+          "digest": null,
+          "paths": [
+            "nested-empty-with-file/x",
+            "nested-empty-with-file/x/y",
+            "nested-empty-with-file/x/y/z"
+          ]
+        }
+      ]
+    },
+    "sha256": {
+      "build": true,
+      "digest": "6F03E9B074DA35F96E833879CFEDA80E994CBD911E607A10BCF80B85C80C79CB",
+      "entries": [
+        {
+          "type": "D",
+          "depth": 0,
+          "path": "nested-empty-with-file",
+          "digest": "6F03E9B074DA35F96E833879CFEDA80E994CBD911E607A10BCF80B85C80C79CB"
+        },
+        {
+          "type": "D",
+          "depth": 1,
+          "path": "nested-empty-with-file/x",
+          "digest": null
+        },
+        {
+          "type": "D",
+          "depth": 2,
+          "path": "nested-empty-with-file/x/y",
+          "digest": null
+        },
+        {
+          "type": "D",
+          "depth": 3,
+          "path": "nested-empty-with-file/x/y/z",
+          "digest": null
+        },
+        {
+          "type": "F",
+          "depth": 1,
+          "path": "nested-empty-with-file/only.txt",
+          "digest": "6F03E9B074DA35F96E833879CFEDA80E994CBD911E607A10BCF80B85C80C79CB"
+        }
+      ],
+      "duplicates": [
+        {
+          "digest": "6F03E9B074DA35F96E833879CFEDA80E994CBD911E607A10BCF80B85C80C79CB",
+          "paths": [
+            "nested-empty-with-file",
+            "nested-empty-with-file/only.txt"
+          ]
+        },
+        {
+          "digest": null,
+          "paths": [
+            "nested-empty-with-file/x",
+            "nested-empty-with-file/x/y",
+            "nested-empty-with-file/x/y/z"
+          ]
+        }
+      ]
+    },
+    "sha384": {
+      "build": true,
+      "digest": "B89A2CE12D76A4387A1D3A083F6C8CBB2E1C54C80217A5E12280F7AD395BD046E21207765CE6A9BEF0EFFFED6008D3F5",
+      "entries": [
+        {
+          "type": "D",
+          "depth": 0,
+          "path": "nested-empty-with-file",
+          "digest": "B89A2CE12D76A4387A1D3A083F6C8CBB2E1C54C80217A5E12280F7AD395BD046E21207765CE6A9BEF0EFFFED6008D3F5"
+        },
+        {
+          "type": "D",
+          "depth": 1,
+          "path": "nested-empty-with-file/x",
+          "digest": null
+        },
+        {
+          "type": "D",
+          "depth": 2,
+          "path": "nested-empty-with-file/x/y",
+          "digest": null
+        },
+        {
+          "type": "D",
+          "depth": 3,
+          "path": "nested-empty-with-file/x/y/z",
+          "digest": null
+        },
+        {
+          "type": "F",
+          "depth": 1,
+          "path": "nested-empty-with-file/only.txt",
+          "digest": "B89A2CE12D76A4387A1D3A083F6C8CBB2E1C54C80217A5E12280F7AD395BD046E21207765CE6A9BEF0EFFFED6008D3F5"
+        }
+      ],
+      "duplicates": [
+        {
+          "digest": "B89A2CE12D76A4387A1D3A083F6C8CBB2E1C54C80217A5E12280F7AD395BD046E21207765CE6A9BEF0EFFFED6008D3F5",
+          "paths": [
+            "nested-empty-with-file",
+            "nested-empty-with-file/only.txt"
+          ]
+        },
+        {
+          "digest": null,
+          "paths": [
+            "nested-empty-with-file/x",
+            "nested-empty-with-file/x/y",
+            "nested-empty-with-file/x/y/z"
+          ]
+        }
+      ]
+    },
+    "sha512": {
+      "build": true,
+      "digest": "A9E38E67D7A708FA2E500F72EF5E1A6AF41F0C17FE551779400AB9B8B637155325992ED78FCCFD5ACF5769952EF1FB2E93C2EBE2F689C792D3F3CA1CCFBA196B",
+      "entries": [
+        {
+          "type": "D",
+          "depth": 0,
+          "path": "nested-empty-with-file",
+          "digest": "A9E38E67D7A708FA2E500F72EF5E1A6AF41F0C17FE551779400AB9B8B637155325992ED78FCCFD5ACF5769952EF1FB2E93C2EBE2F689C792D3F3CA1CCFBA196B"
+        },
+        {
+          "type": "D",
+          "depth": 1,
+          "path": "nested-empty-with-file/x",
+          "digest": null
+        },
+        {
+          "type": "D",
+          "depth": 2,
+          "path": "nested-empty-with-file/x/y",
+          "digest": null
+        },
+        {
+          "type": "D",
+          "depth": 3,
+          "path": "nested-empty-with-file/x/y/z",
+          "digest": null
+        },
+        {
+          "type": "F",
+          "depth": 1,
+          "path": "nested-empty-with-file/only.txt",
+          "digest": "A9E38E67D7A708FA2E500F72EF5E1A6AF41F0C17FE551779400AB9B8B637155325992ED78FCCFD5ACF5769952EF1FB2E93C2EBE2F689C792D3F3CA1CCFBA196B"
+        }
+      ],
+      "duplicates": [
+        {
+          "digest": "A9E38E67D7A708FA2E500F72EF5E1A6AF41F0C17FE551779400AB9B8B637155325992ED78FCCFD5ACF5769952EF1FB2E93C2EBE2F689C792D3F3CA1CCFBA196B",
+          "paths": [
+            "nested-empty-with-file",
+            "nested-empty-with-file/only.txt"
+          ]
+        },
+        {
+          "digest": null,
+          "paths": [
+            "nested-empty-with-file/x",
+            "nested-empty-with-file/x/y",
+            "nested-empty-with-file/x/y/z"
+          ]
+        }
+      ]
+    }
+  }
+}

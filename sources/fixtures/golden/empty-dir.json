@@ -1,0 +1,92 @@
+{
+  "schema": 1,
+  "case": "empty-dir",
+  "description": "A folder with nothing in it: no digest.",
+  "sources": [
+    "empty-dir"
+  ],
+  "v1": {
+    "version": "1.1.2",
+    "commit": "229c9f9fc349c55dd3045208e96df0319465e9ff"
+  },
+  "results": {
+    "md5": {
+      "build": true,
+      "digest": null,
+      "entries": [
+        {
+          "type": "D",
+          "depth": 0,
+          "path": "empty-dir",
+          "digest": null
+        }
+      ],
+      "duplicates": []
+    },
+    "sha1": {
+      "build": true,
+      "digest": null,
+      "entries": [
+        {
+          "type": "D",
+          "depth": 0,
+          "path": "empty-dir",
+          "digest": null
+        }
+      ],
+      "duplicates": []
+    },
+    "sha224": {
+      "build": true,
+      "digest": null,
+      "entries": [
+        {
+          "type": "D",
+          "depth": 0,
+          "path": "empty-dir",
+          "digest": null
+        }
+      ],
+      "duplicates": []
+    },
+    "sha256": {
+      "build": true,
+      "digest": null,
+      "entries": [
+        {
+          "type": "D",
+          "depth": 0,
+          "path": "empty-dir",
+          "digest": null
+        }
+      ],
+      "duplicates": []
+    },
+    "sha384": {
+      "build": true,
+      "digest": null,
+      "entries": [
+        {
+          "type": "D",
+          "depth": 0,
+          "path": "empty-dir",
+          "digest": null
+        }
+      ],
+      "duplicates": []
+    },
+    "sha512": {
+      "build": true,
+      "digest": null,
+      "entries": [
+        {
+          "type": "D",
+          "depth": 0,
+          "path": "empty-dir",
+          "digest": null
+        }
+      ],
+      "duplicates": []
+    }
+  }
+}

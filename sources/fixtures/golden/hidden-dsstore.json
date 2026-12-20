@@ -1,0 +1,164 @@
+{
+  "schema": 1,
+  "case": "hidden-dsstore",
+  "description": "A file named .DS_Store beside a visible file: v1 includes it.",
+  "sources": [
+    "hidden-dsstore"
+  ],
+  "v1": {
+    "version": "1.1.2",
+    "commit": "229c9f9fc349c55dd3045208e96df0319465e9ff"
+  },
+  "results": {
+    "md5": {
+      "build": true,
+      "digest": "D2C3F6CFEEE47C3961139447255C25C0",
+      "entries": [
+        {
+          "type": "D",
+          "depth": 0,
+          "path": "hidden-dsstore",
+          "digest": "D2C3F6CFEEE47C3961139447255C25C0"
+        },
+        {
+          "type": "F",
+          "depth": 1,
+          "path": "hidden-dsstore/.DS_Store",
+          "digest": "33A67691E508EA047DAAECD421C80C2A"
+        },
+        {
+          "type": "F",
+          "depth": 1,
+          "path": "hidden-dsstore/visible.txt",
+          "digest": "4AA88629A52F0CED91E99D7CBCAA35E4"
+        }
+      ],
+      "duplicates": []
+    },
+    "sha1": {
+      "build": true,
+      "digest": "901F49B5D90EF09C49197D3792445572FDD1A5C1",
+      "entries": [
+        {
+          "type": "D",
+          "depth": 0,
+          "path": "hidden-dsstore",
+          "digest": "901F49B5D90EF09C49197D3792445572FDD1A5C1"
+        },
+        {
+          "type": "F",
+          "depth": 1,
+          "path": "hidden-dsstore/.DS_Store",
+          "digest": "D36E2F3A16E42060E76267225CA1EE0259F3F859"
+        },
+        {
+          "type": "F",
+          "depth": 1,
+          "path": "hidden-dsstore/visible.txt",
+          "digest": "D06CED42517626882435E64B95F76A9153BFF438"
+        }
+      ],
+      "duplicates": []
+    },
+    "sha224": {
+      "build": true,
+      "digest": "01A05582CE6A9C917864F9FB2732492DD0F96400912E8D38DD5EC17D",
+      "entries": [
+        {
+          "type": "D",
+          "depth": 0,
+          "path": "hidden-dsstore",
+          "digest": "01A05582CE6A9C917864F9FB2732492DD0F96400912E8D38DD5EC17D"
+        },
+        {
+          "type": "F",
+          "depth": 1,
+          "path": "hidden-dsstore/.DS_Store",
+          "digest": "231FF781A86D8EB06F9F9BE82F421E048ABC2C3DB940C741F6E0EE26"
+        },
+        {
+          "type": "F",
+          "depth": 1,
+          "path": "hidden-dsstore/visible.txt",
+          "digest": "73B5DB102FBFD4F4ECCD516E7695540A0F491CA5B3C4C5CA977ECADE"
+        }
+      ],
+      "duplicates": []
+    },
+    "sha256": {
+      "build": true,
+      "digest": "35D916999B7D214F2C74E73A5F4140D984641C96FBEEE7C6E6AA35F8C1BCA3CB",
+      "entries": [
+        {
+          "type": "D",
+          "depth": 0,
+          "path": "hidden-dsstore",
+          "digest": "35D916999B7D214F2C74E73A5F4140D984641C96FBEEE7C6E6AA35F8C1BCA3CB"
+        },
+        {
+          "type": "F",
+          "depth": 1,
+          "path": "hidden-dsstore/.DS_Store",
+          "digest": "7B67B1240E8E5874862B3A07E5C2CA968166590995EF3E8FED06C7D99D53AC47"
+        },
+        {
+          "type": "F",
+          "depth": 1,
+          "path": "hidden-dsstore/visible.txt",
+          "digest": "A5C251235D855E2B0B478C8281AAD278CCCD71B21213D292DBB31C60D87383C7"
+        }
+      ],
+      "duplicates": []
+    },
+    "sha384": {
+      "build": true,
+      "digest": "3AEF2696EC9A1478D21CD4E63A0C820835BE4DDBFEC02F05A7E3C54290C954117418C2AF7959C19FB560CB33D1874C39",
+      "entries": [
+        {
+          "type": "D",
+          "depth": 0,
+          "path": "hidden-dsstore",
+          "digest": "3AEF2696EC9A1478D21CD4E63A0C820835BE4DDBFEC02F05A7E3C54290C954117418C2AF7959C19FB560CB33D1874C39"
+        },
+        {
+          "type": "F",
+          "depth": 1,
+          "path": "hidden-dsstore/.DS_Store",
+          "digest": "BF39BAD8FF5AECA79A70AF60904163C7257FD47DC2D426524E7A2C4151B4563918594377D8D71D0426800A7FA9C77042"
+        },
+        {
+          "type": "F",
+          "depth": 1,
+          "path": "hidden-dsstore/visible.txt",
+          "digest": "FD4EFFC35B9970A673ED5B9CBD35B6A0A945FC4F4C6CB0A1717837F6012753923BA931BC75181B9C37ED509066D00916"
+        }
+      ],
+      "duplicates": []
+    },
+    "sha512": {
+      "build": true,
+      "digest": "E8F7C9C1377F1420DAB1CC47CA0FAE7353CD2FD73B86F867D6A2A6EA10A637EAAC6E2BB4421B80B73FBFF6868BF1F37EF219C0D8F84AD578709F0A1BA89E917E",
+      "entries": [
+        {
+          "type": "D",
+          "depth": 0,
+          "path": "hidden-dsstore",
+          "digest": "E8F7C9C1377F1420DAB1CC47CA0FAE7353CD2FD73B86F867D6A2A6EA10A637EAAC6E2BB4421B80B73FBFF6868BF1F37EF219C0D8F84AD578709F0A1BA89E917E"
+        },
+        {
+          "type": "F",
+          "depth": 1,
+          "path": "hidden-dsstore/.DS_Store",
+          "digest": "562F4C872467DA97591704474CE92E9E4725E6AE92086C6977317D66FF4DF0D7F0E6322A5FB18E0D14378559021528452FA3C10D94EA6FED58E7DC327863B908"
+        },
+        {
+          "type": "F",
+          "depth": 1,
+          "path": "hidden-dsstore/visible.txt",
+          "digest": "30DE10043724E60F6184C112400BF66CB11CED62F089B9C0E02D68ADB8B412628F4FA488D61B7621F46330EED0A0C4743646EA8427B6FBB65C0BFE20E5336699"
+        }
+      ],
+      "duplicates": []
+    }
+  }
+}

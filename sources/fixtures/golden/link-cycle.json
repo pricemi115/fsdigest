@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "case": "link-cycle",
+  "description": "A link back to an ancestor folder. v1 does not loop forever: it stops when the operating system runs out of symlink hops, so its digest is an artifact of that limit. fsdigest cuts the cycle and must equal the same tree without the link.",
+  "sources": [
+    "link-cycle"
+  ],
+  "v1": {
+    "version": "1.1.2",
+    "commit": "229c9f9fc349c55dd3045208e96df0319465e9ff"
+  },
+  "requires": "symlinks",
+  "fsdigestExpect": {
+    "digestEqualsCase": "link-cycle-baseline",
+    "statuses": {
+      "link-cycle/a/b/up": "cycle (ancestor)"
+    }
+  },
+  "results": {
+    "md5": {
+      "v1": "os-dependent",
+      "build": false
+    },
+    "sha1": {
+      "v1": "os-dependent",
+      "build": false
+    },
+    "sha224": {
+      "v1": "os-dependent",
+      "build": false
+    },
+    "sha256": {
+      "v1": "os-dependent",
+      "build": false
+    },
+    "sha384": {
+      "v1": "os-dependent",
+      "build": false
+    },
+    "sha512": {
+      "v1": "os-dependent",
+      "build": false
+    }
+  }
+}

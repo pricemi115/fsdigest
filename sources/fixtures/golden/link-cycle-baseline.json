@@ -1,0 +1,254 @@
+{
+  "schema": 1,
+  "case": "link-cycle-baseline",
+  "description": "The link-cycle tree with the link replaced by an empty folder; the expected digest for link-cycle.",
+  "sources": [
+    "link-cycle-baseline"
+  ],
+  "v1": {
+    "version": "1.1.2",
+    "commit": "229c9f9fc349c55dd3045208e96df0319465e9ff"
+  },
+  "results": {
+    "md5": {
+      "build": true,
+      "digest": "403123CE1554B1FF3690FB50162F6767",
+      "entries": [
+        {
+          "type": "D",
+          "depth": 0,
+          "path": "link-cycle-baseline",
+          "digest": "403123CE1554B1FF3690FB50162F6767"
+        },
+        {
+          "type": "D",
+          "depth": 1,
+          "path": "link-cycle-baseline/a",
+          "digest": "403123CE1554B1FF3690FB50162F6767"
+        },
+        {
+          "type": "D",
+          "depth": 2,
+          "path": "link-cycle-baseline/a/b",
+          "digest": null
+        },
+        {
+          "type": "F",
+          "depth": 2,
+          "path": "link-cycle-baseline/a/f.txt",
+          "digest": "403123CE1554B1FF3690FB50162F6767"
+        }
+      ],
+      "duplicates": [
+        {
+          "digest": "403123CE1554B1FF3690FB50162F6767",
+          "paths": [
+            "link-cycle-baseline",
+            "link-cycle-baseline/a",
+            "link-cycle-baseline/a/f.txt"
+          ]
+        }
+      ]
+    },
+    "sha1": {
+      "build": true,
+      "digest": "6266E7878EEFFE8D7EB5D0EDCC9781A88F55C87B",
+      "entries": [
+        {
+          "type": "D",
+          "depth": 0,
+          "path": "link-cycle-baseline",
+          "digest": "6266E7878EEFFE8D7EB5D0EDCC9781A88F55C87B"
+        },
+        {
+          "type": "D",
+          "depth": 1,
+          "path": "link-cycle-baseline/a",
+          "digest": "6266E7878EEFFE8D7EB5D0EDCC9781A88F55C87B"
+        },
+        {
+          "type": "D",
+          "depth": 2,
+          "path": "link-cycle-baseline/a/b",
+          "digest": null
+        },
+        {
+          "type": "F",
+          "depth": 2,
+          "path": "link-cycle-baseline/a/f.txt",
+          "digest": "6266E7878EEFFE8D7EB5D0EDCC9781A88F55C87B"
+        }
+      ],
+      "duplicates": [
+        {
+          "digest": "6266E7878EEFFE8D7EB5D0EDCC9781A88F55C87B",
+          "paths": [
+            "link-cycle-baseline",
+            "link-cycle-baseline/a",
+            "link-cycle-baseline/a/f.txt"
+          ]
+        }
+      ]
+    },
+    "sha224": {
+      "build": true,
+      "digest": "32C461F6399ED7C9B54FB1564AAA388FC5232326366CFAC1FEFC6949",
+      "entries": [
+        {
+          "type": "D",
+          "depth": 0,
+          "path": "link-cycle-baseline",
+          "digest": "32C461F6399ED7C9B54FB1564AAA388FC5232326366CFAC1FEFC6949"
+        },
+        {
+          "type": "D",
+          "depth": 1,
+          "path": "link-cycle-baseline/a",
+          "digest": "32C461F6399ED7C9B54FB1564AAA388FC5232326366CFAC1FEFC6949"
+        },
+        {
+          "type": "D",
+          "depth": 2,
+          "path": "link-cycle-baseline/a/b",
+          "digest": null
+        },
+        {
+          "type": "F",
+          "depth": 2,
+          "path": "link-cycle-baseline/a/f.txt",
+          "digest": "32C461F6399ED7C9B54FB1564AAA388FC5232326366CFAC1FEFC6949"
+        }
+      ],
+      "duplicates": [
+        {
+          "digest": "32C461F6399ED7C9B54FB1564AAA388FC5232326366CFAC1FEFC6949",
+          "paths": [
+            "link-cycle-baseline",
+            "link-cycle-baseline/a",
+            "link-cycle-baseline/a/f.txt"
+          ]
+        }
+      ]
+    },
+    "sha256": {
+      "build": true,
+      "digest": "A1FE75AB63E154F4C034FE805B8796D5B20707D72ADCF1D9C51CA0477B076228",
+      "entries": [
+        {
+          "type": "D",
+          "depth": 0,
+          "path": "link-cycle-baseline",
+          "digest": "A1FE75AB63E154F4C034FE805B8796D5B20707D72ADCF1D9C51CA0477B076228"
+        },
+        {
+          "type": "D",
+          "depth": 1,
+          "path": "link-cycle-baseline/a",
+          "digest": "A1FE75AB63E154F4C034FE805B8796D5B20707D72ADCF1D9C51CA0477B076228"
+        },
+        {
+          "type": "D",
+          "depth": 2,
+          "path": "link-cycle-baseline/a/b",
+          "digest": null
+        },
+        {
+          "type": "F",
+          "depth": 2,
+          "path": "link-cycle-baseline/a/f.txt",
+          "digest": "A1FE75AB63E154F4C034FE805B8796D5B20707D72ADCF1D9C51CA0477B076228"
+        }
+      ],
+      "duplicates": [
+        {
+          "digest": "A1FE75AB63E154F4C034FE805B8796D5B20707D72ADCF1D9C51CA0477B076228",
+          "paths": [
+            "link-cycle-baseline",
+            "link-cycle-baseline/a",
+            "link-cycle-baseline/a/f.txt"
+          ]
+        }
+      ]
+    },
+    "sha384": {
+      "build": true,
+      "digest": "E3262C81967710AE2C24621F66A130AE25E36B958E4094713D3D2A9446CECEB97EC6746238B437CEC800A7FDC558AB2A",
+      "entries": [
+        {
+          "type": "D",
+          "depth": 0,
+          "path": "link-cycle-baseline",
+          "digest": "E3262C81967710AE2C24621F66A130AE25E36B958E4094713D3D2A9446CECEB97EC6746238B437CEC800A7FDC558AB2A"
+        },
+        {
+          "type": "D",
+          "depth": 1,
+          "path": "link-cycle-baseline/a",
+          "digest": "E3262C81967710AE2C24621F66A130AE25E36B958E4094713D3D2A9446CECEB97EC6746238B437CEC800A7FDC558AB2A"
+        },
+        {
+          "type": "D",
+          "depth": 2,
+          "path": "link-cycle-baseline/a/b",
+          "digest": null
+        },
+        {
+          "type": "F",
+          "depth": 2,
+          "path": "link-cycle-baseline/a/f.txt",
+          "digest": "E3262C81967710AE2C24621F66A130AE25E36B958E4094713D3D2A9446CECEB97EC6746238B437CEC800A7FDC558AB2A"
+        }
+      ],
+      "duplicates": [
+        {
+          "digest": "E3262C81967710AE2C24621F66A130AE25E36B958E4094713D3D2A9446CECEB97EC6746238B437CEC800A7FDC558AB2A",
+          "paths": [
+            "link-cycle-baseline",
+            "link-cycle-baseline/a",
+            "link-cycle-baseline/a/f.txt"
+          ]
+        }
+      ]
+    },
+    "sha512": {
+      "build": true,
+      "digest": "8CBD0D05EB0A80AEAE498B8D5466327AB3C9CF9B7C2D62E7BE7AA3C921B93D0733C6FBC5E57CB9B765DF8F27D51A297D666FC1B932CA71B625A5496AA9C12FC8",
+      "entries": [
+        {
+          "type": "D",
+          "depth": 0,
+          "path": "link-cycle-baseline",
+          "digest": "8CBD0D05EB0A80AEAE498B8D5466327AB3C9CF9B7C2D62E7BE7AA3C921B93D0733C6FBC5E57CB9B765DF8F27D51A297D666FC1B932CA71B625A5496AA9C12FC8"
+        },
+        {
+          "type": "D",
+          "depth": 1,
+          "path": "link-cycle-baseline/a",
+          "digest": "8CBD0D05EB0A80AEAE498B8D5466327AB3C9CF9B7C2D62E7BE7AA3C921B93D0733C6FBC5E57CB9B765DF8F27D51A297D666FC1B932CA71B625A5496AA9C12FC8"
+        },
+        {
+          "type": "D",
+          "depth": 2,
+          "path": "link-cycle-baseline/a/b",
+          "digest": null
+        },
+        {
+          "type": "F",
+          "depth": 2,
+          "path": "link-cycle-baseline/a/f.txt",
+          "digest": "8CBD0D05EB0A80AEAE498B8D5466327AB3C9CF9B7C2D62E7BE7AA3C921B93D0733C6FBC5E57CB9B765DF8F27D51A297D666FC1B932CA71B625A5496AA9C12FC8"
+        }
+      ],
+      "duplicates": [
+        {
+          "digest": "8CBD0D05EB0A80AEAE498B8D5466327AB3C9CF9B7C2D62E7BE7AA3C921B93D0733C6FBC5E57CB9B765DF8F27D51A297D666FC1B932CA71B625A5496AA9C12FC8",
+          "paths": [
+            "link-cycle-baseline",
+            "link-cycle-baseline/a",
+            "link-cycle-baseline/a/f.txt"
+          ]
+        }
+      ]
+    }
+  }
+}

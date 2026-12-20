@@ -25,6 +25,14 @@ The tool has its own tests:
 sources/tools/tests/sync-version.test.sh
 ```
 
+The Node tooling that generates and checks the golden digests needs Node 22 or newer, has no dependencies, and is tested with:
+
+```bash
+cd sources/tools/golden && node --test tests/*.test.mjs
+```
+
+See `sources/fixtures/README.md` for the fixtures and how to regenerate the goldens.
+
 ## Coding standards
 
 - Every source and script file starts with

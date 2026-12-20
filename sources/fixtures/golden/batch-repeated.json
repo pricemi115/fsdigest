@@ -1,0 +1,213 @@
+{
+  "schema": 1,
+  "case": "batch-repeated",
+  "description": "A batch naming the same file twice: repeats count.",
+  "sources": [
+    "sample/folder-a/folder-b/bacon_ipsum.txt",
+    "sample/folder-a/folder-b/bacon_ipsum.txt"
+  ],
+  "v1": {
+    "version": "1.1.2",
+    "commit": "229c9f9fc349c55dd3045208e96df0319465e9ff"
+  },
+  "results": {
+    "md5": {
+      "build": true,
+      "digest": "8C33EABF6AFBD5BB0D04EB7813200707",
+      "entries": [
+        {
+          "type": "B",
+          "depth": 0,
+          "path": "sample/folder-a/folder-b/bacon_ipsum.txt,sample/folder-a/folder-b/bacon_ipsum.txt",
+          "digest": "8C33EABF6AFBD5BB0D04EB7813200707"
+        },
+        {
+          "type": "F",
+          "depth": 1,
+          "path": "sample/folder-a/folder-b/bacon_ipsum.txt",
+          "digest": "370853BA20D977BB62BD5E1B0D06855A"
+        },
+        {
+          "type": "F",
+          "depth": 1,
+          "path": "sample/folder-a/folder-b/bacon_ipsum.txt",
+          "digest": "370853BA20D977BB62BD5E1B0D06855A"
+        }
+      ],
+      "duplicates": [
+        {
+          "digest": "370853BA20D977BB62BD5E1B0D06855A",
+          "paths": [
+            "sample/folder-a/folder-b/bacon_ipsum.txt",
+            "sample/folder-a/folder-b/bacon_ipsum.txt"
+          ]
+        }
+      ]
+    },
+    "sha1": {
+      "build": true,
+      "digest": "021351027AB07F58C7348D442F8043CD6F0C999A",
+      "entries": [
+        {
+          "type": "B",
+          "depth": 0,
+          "path": "sample/folder-a/folder-b/bacon_ipsum.txt,sample/folder-a/folder-b/bacon_ipsum.txt",
+          "digest": "021351027AB07F58C7348D442F8043CD6F0C999A"
+        },
+        {
+          "type": "F",
+          "depth": 1,
+          "path": "sample/folder-a/folder-b/bacon_ipsum.txt",
+          "digest": "8870C05D87C940573496233014C4680D94D9B791"
+        },
+        {
+          "type": "F",
+          "depth": 1,
+          "path": "sample/folder-a/folder-b/bacon_ipsum.txt",
+          "digest": "8870C05D87C940573496233014C4680D94D9B791"
+        }
+      ],
+      "duplicates": [
+        {
+          "digest": "8870C05D87C940573496233014C4680D94D9B791",
+          "paths": [
+            "sample/folder-a/folder-b/bacon_ipsum.txt",
+            "sample/folder-a/folder-b/bacon_ipsum.txt"
+          ]
+        }
+      ]
+    },
+    "sha224": {
+      "build": true,
+      "digest": "C57559127C7411DA8CB875AA3DC52CC864D48FA0207FA8BE911CA01D",
+      "entries": [
+        {
+          "type": "B",
+          "depth": 0,
+          "path": "sample/folder-a/folder-b/bacon_ipsum.txt,sample/folder-a/folder-b/bacon_ipsum.txt",
+          "digest": "C57559127C7411DA8CB875AA3DC52CC864D48FA0207FA8BE911CA01D"
+        },
+        {
+          "type": "F",
+          "depth": 1,
+          "path": "sample/folder-a/folder-b/bacon_ipsum.txt",
+          "digest": "B1A32563855F324F8AB2A4508F36D7587D8760C64888731EC3611BF0"
+        },
+        {
+          "type": "F",
+          "depth": 1,
+          "path": "sample/folder-a/folder-b/bacon_ipsum.txt",
+          "digest": "B1A32563855F324F8AB2A4508F36D7587D8760C64888731EC3611BF0"
+        }
+      ],
+      "duplicates": [
+        {
+          "digest": "B1A32563855F324F8AB2A4508F36D7587D8760C64888731EC3611BF0",
+          "paths": [
+            "sample/folder-a/folder-b/bacon_ipsum.txt",
+            "sample/folder-a/folder-b/bacon_ipsum.txt"
+          ]
+        }
+      ]
+    },
+    "sha256": {
+      "build": true,
+      "digest": "6F68C68CC27E60F2245B0F6DABA1B83004716ED8E8E7ECC0506A0923F80ECDB3",
+      "entries": [
+        {
+          "type": "B",
+          "depth": 0,
+          "path": "sample/folder-a/folder-b/bacon_ipsum.txt,sample/folder-a/folder-b/bacon_ipsum.txt",
+          "digest": "6F68C68CC27E60F2245B0F6DABA1B83004716ED8E8E7ECC0506A0923F80ECDB3"
+        },
+        {
+          "type": "F",
+          "depth": 1,
+          "path": "sample/folder-a/folder-b/bacon_ipsum.txt",
+          "digest": "136F536EF23C6E50B180731D66A77B4A09947D20BCFA0C536F10951F8FAD1F28"
+        },
+        {
+          "type": "F",
+          "depth": 1,
+          "path": "sample/folder-a/folder-b/bacon_ipsum.txt",
+          "digest": "136F536EF23C6E50B180731D66A77B4A09947D20BCFA0C536F10951F8FAD1F28"
+        }
+      ],
+      "duplicates": [
+        {
+          "digest": "136F536EF23C6E50B180731D66A77B4A09947D20BCFA0C536F10951F8FAD1F28",
+          "paths": [
+            "sample/folder-a/folder-b/bacon_ipsum.txt",
+            "sample/folder-a/folder-b/bacon_ipsum.txt"
+          ]
+        }
+      ]
+    },
+    "sha384": {
+      "build": true,
+      "digest": "02954DAB9983FC6C53D104025464584D99A5CFB394D8370058728EF1FCB463B723F50A9ABF5A867C16E39A12D2F619CB",
+      "entries": [
+        {
+          "type": "B",
+          "depth": 0,
+          "path": "sample/folder-a/folder-b/bacon_ipsum.txt,sample/folder-a/folder-b/bacon_ipsum.txt",
+          "digest": "02954DAB9983FC6C53D104025464584D99A5CFB394D8370058728EF1FCB463B723F50A9ABF5A867C16E39A12D2F619CB"
+        },
+        {
+          "type": "F",
+          "depth": 1,
+          "path": "sample/folder-a/folder-b/bacon_ipsum.txt",
+          "digest": "6692DF71461C1D0EE352B4504001219C8992917AACBA83307A90E14AA2687E63B800143EC9E107EA13A5578B3BD81E99"
+        },
+        {
+          "type": "F",
+          "depth": 1,
+          "path": "sample/folder-a/folder-b/bacon_ipsum.txt",
+          "digest": "6692DF71461C1D0EE352B4504001219C8992917AACBA83307A90E14AA2687E63B800143EC9E107EA13A5578B3BD81E99"
+        }
+      ],
+      "duplicates": [
+        {
+          "digest": "6692DF71461C1D0EE352B4504001219C8992917AACBA83307A90E14AA2687E63B800143EC9E107EA13A5578B3BD81E99",
+          "paths": [
+            "sample/folder-a/folder-b/bacon_ipsum.txt",
+            "sample/folder-a/folder-b/bacon_ipsum.txt"
+          ]
+        }
+      ]
+    },
+    "sha512": {
+      "build": true,
+      "digest": "5909E3DF4C543889B5AB6565B28199253E8733151F9474909CB30579851C807CE26B3D26102C53696D5040AE3EC8EB2B9068C735105A4638A85C96A6E0CEAB1E",
+      "entries": [
+        {
+          "type": "B",
+          "depth": 0,
+          "path": "sample/folder-a/folder-b/bacon_ipsum.txt,sample/folder-a/folder-b/bacon_ipsum.txt",
+          "digest": "5909E3DF4C543889B5AB6565B28199253E8733151F9474909CB30579851C807CE26B3D26102C53696D5040AE3EC8EB2B9068C735105A4638A85C96A6E0CEAB1E"
+        },
+        {
+          "type": "F",
+          "depth": 1,
+          "path": "sample/folder-a/folder-b/bacon_ipsum.txt",
+          "digest": "39B17A19D7C64FA9919CCA6B6D4D87438F91AE6606897F9EFC8D9AED6C0D2486ED4166AB473EE7388FB354454C66571F3AC68B41D088BA63700D305B0181AF43"
+        },
+        {
+          "type": "F",
+          "depth": 1,
+          "path": "sample/folder-a/folder-b/bacon_ipsum.txt",
+          "digest": "39B17A19D7C64FA9919CCA6B6D4D87438F91AE6606897F9EFC8D9AED6C0D2486ED4166AB473EE7388FB354454C66571F3AC68B41D088BA63700D305B0181AF43"
+        }
+      ],
+      "duplicates": [
+        {
+          "digest": "39B17A19D7C64FA9919CCA6B6D4D87438F91AE6606897F9EFC8D9AED6C0D2486ED4166AB473EE7388FB354454C66571F3AC68B41D088BA63700D305B0181AF43",
+          "paths": [
+            "sample/folder-a/folder-b/bacon_ipsum.txt",
+            "sample/folder-a/folder-b/bacon_ipsum.txt"
+          ]
+        }
+      ]
+    }
+  }
+}

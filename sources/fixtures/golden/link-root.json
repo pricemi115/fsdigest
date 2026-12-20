@@ -1,0 +1,165 @@
+{
+  "schema": 1,
+  "case": "link-root",
+  "description": "The root path is itself a link to a folder: followed, and reported under the link path.",
+  "sources": [
+    "link-root-link"
+  ],
+  "v1": {
+    "version": "1.1.2",
+    "commit": "229c9f9fc349c55dd3045208e96df0319465e9ff"
+  },
+  "requires": "symlinks",
+  "results": {
+    "md5": {
+      "build": true,
+      "digest": "64CA4BFD38F8FBA5873E091E4CA12642",
+      "entries": [
+        {
+          "type": "D",
+          "depth": 0,
+          "path": "link-root-link",
+          "digest": "64CA4BFD38F8FBA5873E091E4CA12642"
+        },
+        {
+          "type": "F",
+          "depth": 1,
+          "path": "link-root-link/one.txt",
+          "digest": "D13B3DA8AE8E1399051E90B7869DE4F3"
+        },
+        {
+          "type": "F",
+          "depth": 1,
+          "path": "link-root-link/two.txt",
+          "digest": "32B9D6F548B43CCED47CF32602053873"
+        }
+      ],
+      "duplicates": []
+    },
+    "sha1": {
+      "build": true,
+      "digest": "BBBE32E48D8325B293EC74F5E139896D8474C330",
+      "entries": [
+        {
+          "type": "D",
+          "depth": 0,
+          "path": "link-root-link",
+          "digest": "BBBE32E48D8325B293EC74F5E139896D8474C330"
+        },
+        {
+          "type": "F",
+          "depth": 1,
+          "path": "link-root-link/one.txt",
+          "digest": "58103858DAEF6F45B43E6C45A68891A283DA1769"
+        },
+        {
+          "type": "F",
+          "depth": 1,
+          "path": "link-root-link/two.txt",
+          "digest": "011D090F665D3D5035DCC8393D3EA122FBB0E954"
+        }
+      ],
+      "duplicates": []
+    },
+    "sha224": {
+      "build": true,
+      "digest": "0469A0BE94521147D05201C59B4ED44EC5FB7F251808685DA9D38055",
+      "entries": [
+        {
+          "type": "D",
+          "depth": 0,
+          "path": "link-root-link",
+          "digest": "0469A0BE94521147D05201C59B4ED44EC5FB7F251808685DA9D38055"
+        },
+        {
+          "type": "F",
+          "depth": 1,
+          "path": "link-root-link/one.txt",
+          "digest": "0C8E99614C5D7721A6FFACB9BB19AA4FC2900F1C0050ACD03D4F76AE"
+        },
+        {
+          "type": "F",
+          "depth": 1,
+          "path": "link-root-link/two.txt",
+          "digest": "39FFD4B94B4D10100FBF377F91E090E1434B5FFE06D1B79466A70441"
+        }
+      ],
+      "duplicates": []
+    },
+    "sha256": {
+      "build": true,
+      "digest": "9A20B192BA58BFE3AD48D6D0DA1F3C2F42AD46F6B4D3299B0D2067D1B5AED599",
+      "entries": [
+        {
+          "type": "D",
+          "depth": 0,
+          "path": "link-root-link",
+          "digest": "9A20B192BA58BFE3AD48D6D0DA1F3C2F42AD46F6B4D3299B0D2067D1B5AED599"
+        },
+        {
+          "type": "F",
+          "depth": 1,
+          "path": "link-root-link/one.txt",
+          "digest": "A9D319426760AD7EB1C2F2F48E670DBD62350411A5DF216BDBE03A3207102801"
+        },
+        {
+          "type": "F",
+          "depth": 1,
+          "path": "link-root-link/two.txt",
+          "digest": "58EB13E91E9369C9ADD2E2B90607A35703F032796C2197807017CD40B6540B11"
+        }
+      ],
+      "duplicates": []
+    },
+    "sha384": {
+      "build": true,
+      "digest": "A74E87417A1176D5A31B6DDCBD650A688B2081D7566634F343360A75582F67BD4AD6838F08CBBC54382321CCC0D39ABE",
+      "entries": [
+        {
+          "type": "D",
+          "depth": 0,
+          "path": "link-root-link",
+          "digest": "A74E87417A1176D5A31B6DDCBD650A688B2081D7566634F343360A75582F67BD4AD6838F08CBBC54382321CCC0D39ABE"
+        },
+        {
+          "type": "F",
+          "depth": 1,
+          "path": "link-root-link/one.txt",
+          "digest": "8902F304218FB72732540A14EA89487464332376B38F4DE14731AF3FEF705ACA1CC609A331514D10A3A04B09FC0449FE"
+        },
+        {
+          "type": "F",
+          "depth": 1,
+          "path": "link-root-link/two.txt",
+          "digest": "0B3C9B7763A47F170249246A105D24537055C8F8105C528E88DE6C6BEBF6F85EC6C5F33A08F3161E9BE2EC24FBA1AFCC"
+        }
+      ],
+      "duplicates": []
+    },
+    "sha512": {
+      "build": true,
+      "digest": "484634D15A279A8C83E8417BF7D865D7B8430C414F0FB28236B4915394ED7D284CF69EE6FD9E8E921874F97EC52443BC500C92CD3D533B827986304A0B651673",
+      "entries": [
+        {
+          "type": "D",
+          "depth": 0,
+          "path": "link-root-link",
+          "digest": "484634D15A279A8C83E8417BF7D865D7B8430C414F0FB28236B4915394ED7D284CF69EE6FD9E8E921874F97EC52443BC500C92CD3D533B827986304A0B651673"
+        },
+        {
+          "type": "F",
+          "depth": 1,
+          "path": "link-root-link/one.txt",
+          "digest": "33B0A84612CAC95D9FF6ACAE5AD741F5836A9F2C9B30896B1DF14B3D9BE9DA2A235620899A5038884043D30DAC707B490E94CCC5180CCB6EA3A140559218EA4B"
+        },
+        {
+          "type": "F",
+          "depth": 1,
+          "path": "link-root-link/two.txt",
+          "digest": "6FC018F9561C01F35894575A11641DE75F89073B15ED0309F880F6D1C6D8626A6A243A07B90509F644C8C9DD92EC179E2840A04CAEC79D6477993562D343BF2B"
+        }
+      ],
+      "duplicates": []
+    }
+  }
+}

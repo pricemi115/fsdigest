@@ -1,0 +1,182 @@
+{
+  "schema": 1,
+  "case": "link-dangling",
+  "description": "A link to a missing file: v1 skips it silently. fsdigest skips it in the digest and reports it.",
+  "sources": [
+    "link-dangling"
+  ],
+  "v1": {
+    "version": "1.1.2",
+    "commit": "229c9f9fc349c55dd3045208e96df0319465e9ff"
+  },
+  "requires": "symlinks",
+  "fsdigestExpect": {
+    "statuses": {
+      "link-dangling/old": "unreadable (broken link)"
+    }
+  },
+  "results": {
+    "md5": {
+      "build": true,
+      "digest": "73FDAF96983DFF24BC18ABF149F82FAD",
+      "entries": [
+        {
+          "type": "D",
+          "depth": 0,
+          "path": "link-dangling",
+          "digest": "73FDAF96983DFF24BC18ABF149F82FAD"
+        },
+        {
+          "type": "F",
+          "depth": 1,
+          "path": "link-dangling/ok.txt",
+          "digest": "73FDAF96983DFF24BC18ABF149F82FAD"
+        }
+      ],
+      "duplicates": [
+        {
+          "digest": "73FDAF96983DFF24BC18ABF149F82FAD",
+          "paths": [
+            "link-dangling",
+            "link-dangling/ok.txt"
+          ]
+        }
+      ]
+    },
+    "sha1": {
+      "build": true,
+      "digest": "4433437EE1D525947C48702A047C2EDDAB1982D1",
+      "entries": [
+        {
+          "type": "D",
+          "depth": 0,
+          "path": "link-dangling",
+          "digest": "4433437EE1D525947C48702A047C2EDDAB1982D1"
+        },
+        {
+          "type": "F",
+          "depth": 1,
+          "path": "link-dangling/ok.txt",
+          "digest": "4433437EE1D525947C48702A047C2EDDAB1982D1"
+        }
+      ],
+      "duplicates": [
+        {
+          "digest": "4433437EE1D525947C48702A047C2EDDAB1982D1",
+          "paths": [
+            "link-dangling",
+            "link-dangling/ok.txt"
+          ]
+        }
+      ]
+    },
+    "sha224": {
+      "build": true,
+      "digest": "BF7DDAE2B94D5146D82E661D401A65D4120E30CCD0D7E5BF283893DD",
+      "entries": [
+        {
+          "type": "D",
+          "depth": 0,
+          "path": "link-dangling",
+          "digest": "BF7DDAE2B94D5146D82E661D401A65D4120E30CCD0D7E5BF283893DD"
+        },
+        {
+          "type": "F",
+          "depth": 1,
+          "path": "link-dangling/ok.txt",
+          "digest": "BF7DDAE2B94D5146D82E661D401A65D4120E30CCD0D7E5BF283893DD"
+        }
+      ],
+      "duplicates": [
+        {
+          "digest": "BF7DDAE2B94D5146D82E661D401A65D4120E30CCD0D7E5BF283893DD",
+          "paths": [
+            "link-dangling",
+            "link-dangling/ok.txt"
+          ]
+        }
+      ]
+    },
+    "sha256": {
+      "build": true,
+      "digest": "00ED79539E9FA015B4712A769F03965935725DC97203D4C0CB89724FF05007C9",
+      "entries": [
+        {
+          "type": "D",
+          "depth": 0,
+          "path": "link-dangling",
+          "digest": "00ED79539E9FA015B4712A769F03965935725DC97203D4C0CB89724FF05007C9"
+        },
+        {
+          "type": "F",
+          "depth": 1,
+          "path": "link-dangling/ok.txt",
+          "digest": "00ED79539E9FA015B4712A769F03965935725DC97203D4C0CB89724FF05007C9"
+        }
+      ],
+      "duplicates": [
+        {
+          "digest": "00ED79539E9FA015B4712A769F03965935725DC97203D4C0CB89724FF05007C9",
+          "paths": [
+            "link-dangling",
+            "link-dangling/ok.txt"
+          ]
+        }
+      ]
+    },
+    "sha384": {
+      "build": true,
+      "digest": "8DE15C14A3F4D263FF91B5EEDE531CF15C49B2F45C8F0CC359BC41179B6A7B5B8E8811624DAC995A8FA592FB77789426",
+      "entries": [
+        {
+          "type": "D",
+          "depth": 0,
+          "path": "link-dangling",
+          "digest": "8DE15C14A3F4D263FF91B5EEDE531CF15C49B2F45C8F0CC359BC41179B6A7B5B8E8811624DAC995A8FA592FB77789426"
+        },
+        {
+          "type": "F",
+          "depth": 1,
+          "path": "link-dangling/ok.txt",
+          "digest": "8DE15C14A3F4D263FF91B5EEDE531CF15C49B2F45C8F0CC359BC41179B6A7B5B8E8811624DAC995A8FA592FB77789426"
+        }
+      ],
+      "duplicates": [
+        {
+          "digest": "8DE15C14A3F4D263FF91B5EEDE531CF15C49B2F45C8F0CC359BC41179B6A7B5B8E8811624DAC995A8FA592FB77789426",
+          "paths": [
+            "link-dangling",
+            "link-dangling/ok.txt"
+          ]
+        }
+      ]
+    },
+    "sha512": {
+      "build": true,
+      "digest": "E353F808B6268111BF95B5CDB5C3292ABF8FB3E33B1B4E2B7884E461FEE8B7A6BD7C1A25C4A730B5C18C8252568863B1D5230698220293E04BC7AF817F13859C",
+      "entries": [
+        {
+          "type": "D",
+          "depth": 0,
+          "path": "link-dangling",
+          "digest": "E353F808B6268111BF95B5CDB5C3292ABF8FB3E33B1B4E2B7884E461FEE8B7A6BD7C1A25C4A730B5C18C8252568863B1D5230698220293E04BC7AF817F13859C"
+        },
+        {
+          "type": "F",
+          "depth": 1,
+          "path": "link-dangling/ok.txt",
+          "digest": "E353F808B6268111BF95B5CDB5C3292ABF8FB3E33B1B4E2B7884E461FEE8B7A6BD7C1A25C4A730B5C18C8252568863B1D5230698220293E04BC7AF817F13859C"
+        }
+      ],
+      "duplicates": [
+        {
+          "digest": "E353F808B6268111BF95B5CDB5C3292ABF8FB3E33B1B4E2B7884E461FEE8B7A6BD7C1A25C4A730B5C18C8252568863B1D5230698220293E04BC7AF817F13859C",
+          "paths": [
+            "link-dangling",
+            "link-dangling/ok.txt"
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,164 @@
+{
+  "schema": 1,
+  "case": "large-file",
+  "description": "A file of 1,060,921 bytes, not a multiple of any common read buffer, beside a small file.",
+  "sources": [
+    "large-file"
+  ],
+  "v1": {
+    "version": "1.1.2",
+    "commit": "229c9f9fc349c55dd3045208e96df0319465e9ff"
+  },
+  "results": {
+    "md5": {
+      "build": true,
+      "digest": "97AFC567ACC3B2F1B0A4A3E134DEF34A",
+      "entries": [
+        {
+          "type": "D",
+          "depth": 0,
+          "path": "large-file",
+          "digest": "97AFC567ACC3B2F1B0A4A3E134DEF34A"
+        },
+        {
+          "type": "F",
+          "depth": 1,
+          "path": "large-file/big.bin",
+          "digest": "6B21314AC9421F50C0553CB61150BA67"
+        },
+        {
+          "type": "F",
+          "depth": 1,
+          "path": "large-file/small.txt",
+          "digest": "74B127A3D20AEC9C82C162A6184D784C"
+        }
+      ],
+      "duplicates": []
+    },
+    "sha1": {
+      "build": true,
+      "digest": "310EBC639042576AFFE5BC7226050F87859A3993",
+      "entries": [
+        {
+          "type": "D",
+          "depth": 0,
+          "path": "large-file",
+          "digest": "310EBC639042576AFFE5BC7226050F87859A3993"
+        },
+        {
+          "type": "F",
+          "depth": 1,
+          "path": "large-file/big.bin",
+          "digest": "8E5513F62DC0AAED427F510C0C13781182F4409F"
+        },
+        {
+          "type": "F",
+          "depth": 1,
+          "path": "large-file/small.txt",
+          "digest": "5D53867B0F3F77D001AA033A0C437BF9A13D2E88"
+        }
+      ],
+      "duplicates": []
+    },
+    "sha224": {
+      "build": true,
+      "digest": "4D199D8170F3902E984D0253829D8D595C73D00420244ADD025DE769",
+      "entries": [
+        {
+          "type": "D",
+          "depth": 0,
+          "path": "large-file",
+          "digest": "4D199D8170F3902E984D0253829D8D595C73D00420244ADD025DE769"
+        },
+        {
+          "type": "F",
+          "depth": 1,
+          "path": "large-file/big.bin",
+          "digest": "81138B5CF42C9F1A010C34ABEB9BFB8F35420E7CACD831B5ED94651B"
+        },
+        {
+          "type": "F",
+          "depth": 1,
+          "path": "large-file/small.txt",
+          "digest": "6707AA21825A16DC2D8725A1836BB27FAFD4B5982C8D68BF224AB740"
+        }
+      ],
+      "duplicates": []
+    },
+    "sha256": {
+      "build": true,
+      "digest": "58BA8470F427E5C773CE5BA666610BE960F8BC632EAAEAC9BD0A8750395243A2",
+      "entries": [
+        {
+          "type": "D",
+          "depth": 0,
+          "path": "large-file",
+          "digest": "58BA8470F427E5C773CE5BA666610BE960F8BC632EAAEAC9BD0A8750395243A2"
+        },
+        {
+          "type": "F",
+          "depth": 1,
+          "path": "large-file/big.bin",
+          "digest": "6B4822991B7564E13DA867618E4246D902CC8CDB7D270E4CCBB24D80648B46AD"
+        },
+        {
+          "type": "F",
+          "depth": 1,
+          "path": "large-file/small.txt",
+          "digest": "66A864C785741DFF1D8FCC1B062D00AC41C114958872118F579BD99A4BA19FD5"
+        }
+      ],
+      "duplicates": []
+    },
+    "sha384": {
+      "build": true,
+      "digest": "C3D6DB31DD8877ADF6B221ED69CAC3633339826E80EC8C2D32152C34406CD6D649708BBCB73409A3D47E8F9A3DBC82E5",
+      "entries": [
+        {
+          "type": "D",
+          "depth": 0,
+          "path": "large-file",
+          "digest": "C3D6DB31DD8877ADF6B221ED69CAC3633339826E80EC8C2D32152C34406CD6D649708BBCB73409A3D47E8F9A3DBC82E5"
+        },
+        {
+          "type": "F",
+          "depth": 1,
+          "path": "large-file/big.bin",
+          "digest": "1E7CA0AB7C9A915EB9E962A571512F9076F06D5C0F8C61C3823AA2EECCD35058DC411BD0F583DCBC350637F77A48AE9E"
+        },
+        {
+          "type": "F",
+          "depth": 1,
+          "path": "large-file/small.txt",
+          "digest": "4892BA01DFCFE89B7AD8A5B0673F16326BE953097A7F11296641B285CB446C1E2D9708A63C8BDFEE1BD55842C64687BF"
+        }
+      ],
+      "duplicates": []
+    },
+    "sha512": {
+      "build": true,
+      "digest": "3C127E3AD0C171774E271B9C92A090706B07DC90013C1C87C9D626EEF2EE49A2F29A179A542E8640A8CCD5C8C9CBE9C7CB3368803A0E873D2323654B2896F2FD",
+      "entries": [
+        {
+          "type": "D",
+          "depth": 0,
+          "path": "large-file",
+          "digest": "3C127E3AD0C171774E271B9C92A090706B07DC90013C1C87C9D626EEF2EE49A2F29A179A542E8640A8CCD5C8C9CBE9C7CB3368803A0E873D2323654B2896F2FD"
+        },
+        {
+          "type": "F",
+          "depth": 1,
+          "path": "large-file/big.bin",
+          "digest": "6CF4EF0DB2D8F60E3A325DAB9F7C5731A1C694116A97451DF54C9D219F6D72947FCA818885C85B4550AFEF8F7ABF0DBCB2B182C1B94DC4F5C1370C06F10D992F"
+        },
+        {
+          "type": "F",
+          "depth": 1,
+          "path": "large-file/small.txt",
+          "digest": "055C04D8FE1C6C7DB2D3DD3DD3537B55C631EA4E95804351C39C77772A19CD14541737C4AA4AE186E4D80E7311C5A85A3FE49219D4E2BD1ACC20190150447923"
+        }
+      ],
+      "duplicates": []
+    }
+  }
+}

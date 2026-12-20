@@ -1,0 +1,326 @@
+{
+  "schema": 1,
+  "case": "chain-fork",
+  "description": "a/{b/{x}, y}: a single-child folder collapses, then combines with its sibling.",
+  "sources": [
+    "chain-fork"
+  ],
+  "v1": {
+    "version": "1.1.2",
+    "commit": "229c9f9fc349c55dd3045208e96df0319465e9ff"
+  },
+  "results": {
+    "md5": {
+      "build": true,
+      "digest": "3B5E47FAF8F040B9980CE29A8C823E49",
+      "entries": [
+        {
+          "type": "D",
+          "depth": 0,
+          "path": "chain-fork",
+          "digest": "3B5E47FAF8F040B9980CE29A8C823E49"
+        },
+        {
+          "type": "D",
+          "depth": 1,
+          "path": "chain-fork/a",
+          "digest": "3B5E47FAF8F040B9980CE29A8C823E49"
+        },
+        {
+          "type": "D",
+          "depth": 2,
+          "path": "chain-fork/a/b",
+          "digest": "FA84E90E1647BBC948CFF6FCB875DDCB"
+        },
+        {
+          "type": "F",
+          "depth": 3,
+          "path": "chain-fork/a/b/x.txt",
+          "digest": "FA84E90E1647BBC948CFF6FCB875DDCB"
+        },
+        {
+          "type": "F",
+          "depth": 2,
+          "path": "chain-fork/a/y.txt",
+          "digest": "2164F2C82B47215D52B208D729F3A9D2"
+        }
+      ],
+      "duplicates": [
+        {
+          "digest": "3B5E47FAF8F040B9980CE29A8C823E49",
+          "paths": [
+            "chain-fork",
+            "chain-fork/a"
+          ]
+        },
+        {
+          "digest": "FA84E90E1647BBC948CFF6FCB875DDCB",
+          "paths": [
+            "chain-fork/a/b",
+            "chain-fork/a/b/x.txt"
+          ]
+        }
+      ]
+    },
+    "sha1": {
+      "build": true,
+      "digest": "9FFE97BB3CDEBFCD0B297BB07271697A068F8BFD",
+      "entries": [
+        {
+          "type": "D",
+          "depth": 0,
+          "path": "chain-fork",
+          "digest": "9FFE97BB3CDEBFCD0B297BB07271697A068F8BFD"
+        },
+        {
+          "type": "D",
+          "depth": 1,
+          "path": "chain-fork/a",
+          "digest": "9FFE97BB3CDEBFCD0B297BB07271697A068F8BFD"
+        },
+        {
+          "type": "D",
+          "depth": 2,
+          "path": "chain-fork/a/b",
+          "digest": "84F570AA4208FEF2A7D2718F9D04E335D750D4FF"
+        },
+        {
+          "type": "F",
+          "depth": 3,
+          "path": "chain-fork/a/b/x.txt",
+          "digest": "84F570AA4208FEF2A7D2718F9D04E335D750D4FF"
+        },
+        {
+          "type": "F",
+          "depth": 2,
+          "path": "chain-fork/a/y.txt",
+          "digest": "2D248355C1C6D6EE031C47F2D649940255E617A1"
+        }
+      ],
+      "duplicates": [
+        {
+          "digest": "9FFE97BB3CDEBFCD0B297BB07271697A068F8BFD",
+          "paths": [
+            "chain-fork",
+            "chain-fork/a"
+          ]
+        },
+        {
+          "digest": "84F570AA4208FEF2A7D2718F9D04E335D750D4FF",
+          "paths": [
+            "chain-fork/a/b",
+            "chain-fork/a/b/x.txt"
+          ]
+        }
+      ]
+    },
+    "sha224": {
+      "build": true,
+      "digest": "625F18BEF859DDD24BD49DDC7CBF8200880B84841FB0091A7FF59E4C",
+      "entries": [
+        {
+          "type": "D",
+          "depth": 0,
+          "path": "chain-fork",
+          "digest": "625F18BEF859DDD24BD49DDC7CBF8200880B84841FB0091A7FF59E4C"
+        },
+        {
+          "type": "D",
+          "depth": 1,
+          "path": "chain-fork/a",
+          "digest": "625F18BEF859DDD24BD49DDC7CBF8200880B84841FB0091A7FF59E4C"
+        },
+        {
+          "type": "D",
+          "depth": 2,
+          "path": "chain-fork/a/b",
+          "digest": "EF754A93845140F3C11D08A130CDC6E3904CE821464A2878CAD19B9D"
+        },
+        {
+          "type": "F",
+          "depth": 3,
+          "path": "chain-fork/a/b/x.txt",
+          "digest": "EF754A93845140F3C11D08A130CDC6E3904CE821464A2878CAD19B9D"
+        },
+        {
+          "type": "F",
+          "depth": 2,
+          "path": "chain-fork/a/y.txt",
+          "digest": "3F7BE543B20D9058B9CD51F2DA4C53769907548FF97E88B33512094A"
+        }
+      ],
+      "duplicates": [
+        {
+          "digest": "625F18BEF859DDD24BD49DDC7CBF8200880B84841FB0091A7FF59E4C",
+          "paths": [
+            "chain-fork",
+            "chain-fork/a"
+          ]
+        },
+        {
+          "digest": "EF754A93845140F3C11D08A130CDC6E3904CE821464A2878CAD19B9D",
+          "paths": [
+            "chain-fork/a/b",
+            "chain-fork/a/b/x.txt"
+          ]
+        }
+      ]
+    },
+    "sha256": {
+      "build": true,
+      "digest": "38CC086ED8BEF3B41ECCA968A35AB0126C7478F35AB15F27A989A13140589808",
+      "entries": [
+        {
+          "type": "D",
+          "depth": 0,
+          "path": "chain-fork",
+          "digest": "38CC086ED8BEF3B41ECCA968A35AB0126C7478F35AB15F27A989A13140589808"
+        },
+        {
+          "type": "D",
+          "depth": 1,
+          "path": "chain-fork/a",
+          "digest": "38CC086ED8BEF3B41ECCA968A35AB0126C7478F35AB15F27A989A13140589808"
+        },
+        {
+          "type": "D",
+          "depth": 2,
+          "path": "chain-fork/a/b",
+          "digest": "3ABB5EC5921DC16A9DCD40FFFAA7D4EDB244CD0190B35824AFE8ECBBD5738E03"
+        },
+        {
+          "type": "F",
+          "depth": 3,
+          "path": "chain-fork/a/b/x.txt",
+          "digest": "3ABB5EC5921DC16A9DCD40FFFAA7D4EDB244CD0190B35824AFE8ECBBD5738E03"
+        },
+        {
+          "type": "F",
+          "depth": 2,
+          "path": "chain-fork/a/y.txt",
+          "digest": "DE3726C3E803F37CFDB5F3D0A4CAF8B5C07A3808CF461C9AA98F3655AB16FF80"
+        }
+      ],
+      "duplicates": [
+        {
+          "digest": "38CC086ED8BEF3B41ECCA968A35AB0126C7478F35AB15F27A989A13140589808",
+          "paths": [
+            "chain-fork",
+            "chain-fork/a"
+          ]
+        },
+        {
+          "digest": "3ABB5EC5921DC16A9DCD40FFFAA7D4EDB244CD0190B35824AFE8ECBBD5738E03",
+          "paths": [
+            "chain-fork/a/b",
+            "chain-fork/a/b/x.txt"
+          ]
+        }
+      ]
+    },
+    "sha384": {
+      "build": true,
+      "digest": "900EBED8AFFC4582D043E687B7DF7EDE2D11952C39F031B3B089BAC0A7D3DE09931446167DA47259D668BAF9F33D7CA0",
+      "entries": [
+        {
+          "type": "D",
+          "depth": 0,
+          "path": "chain-fork",
+          "digest": "900EBED8AFFC4582D043E687B7DF7EDE2D11952C39F031B3B089BAC0A7D3DE09931446167DA47259D668BAF9F33D7CA0"
+        },
+        {
+          "type": "D",
+          "depth": 1,
+          "path": "chain-fork/a",
+          "digest": "900EBED8AFFC4582D043E687B7DF7EDE2D11952C39F031B3B089BAC0A7D3DE09931446167DA47259D668BAF9F33D7CA0"
+        },
+        {
+          "type": "D",
+          "depth": 2,
+          "path": "chain-fork/a/b",
+          "digest": "25D0ABF7E2B83AB286FFF0963472B14B863ABA5664AD5567B12FFEDCD1DCDFFD3E07D916C8A74BE03EB28C81EEC1A073"
+        },
+        {
+          "type": "F",
+          "depth": 3,
+          "path": "chain-fork/a/b/x.txt",
+          "digest": "25D0ABF7E2B83AB286FFF0963472B14B863ABA5664AD5567B12FFEDCD1DCDFFD3E07D916C8A74BE03EB28C81EEC1A073"
+        },
+        {
+          "type": "F",
+          "depth": 2,
+          "path": "chain-fork/a/y.txt",
+          "digest": "E2C996033E83D917D4CFD4CFA5D7FB684E7F371E0312211BCCCE015049278F9EBA1CDAC3D18E3807B0234F5C0652FCD3"
+        }
+      ],
+      "duplicates": [
+        {
+          "digest": "900EBED8AFFC4582D043E687B7DF7EDE2D11952C39F031B3B089BAC0A7D3DE09931446167DA47259D668BAF9F33D7CA0",
+          "paths": [
+            "chain-fork",
+            "chain-fork/a"
+          ]
+        },
+        {
+          "digest": "25D0ABF7E2B83AB286FFF0963472B14B863ABA5664AD5567B12FFEDCD1DCDFFD3E07D916C8A74BE03EB28C81EEC1A073",
+          "paths": [
+            "chain-fork/a/b",
+            "chain-fork/a/b/x.txt"
+          ]
+        }
+      ]
+    },
+    "sha512": {
+      "build": true,
+      "digest": "010F82AB670C0E23FC173D61391A889485A65878794ED7C19EC7E295F47C96935D2277196AE65650F5D372040266876F320FE0A93E309267050D94C62811061F",
+      "entries": [
+        {
+          "type": "D",
+          "depth": 0,
+          "path": "chain-fork",
+          "digest": "010F82AB670C0E23FC173D61391A889485A65878794ED7C19EC7E295F47C96935D2277196AE65650F5D372040266876F320FE0A93E309267050D94C62811061F"
+        },
+        {
+          "type": "D",
+          "depth": 1,
+          "path": "chain-fork/a",
+          "digest": "010F82AB670C0E23FC173D61391A889485A65878794ED7C19EC7E295F47C96935D2277196AE65650F5D372040266876F320FE0A93E309267050D94C62811061F"
+        },
+        {
+          "type": "D",
+          "depth": 2,
+          "path": "chain-fork/a/b",
+          "digest": "1F7AA8357E4FF0C0D973F551E45486440BED48EB80E506D150E334C6E192E903813B87496224F4EA596EC53EB0B9B32A4494DFC124C5B113CCDC1D8F692C2D2D"
+        },
+        {
+          "type": "F",
+          "depth": 3,
+          "path": "chain-fork/a/b/x.txt",
+          "digest": "1F7AA8357E4FF0C0D973F551E45486440BED48EB80E506D150E334C6E192E903813B87496224F4EA596EC53EB0B9B32A4494DFC124C5B113CCDC1D8F692C2D2D"
+        },
+        {
+          "type": "F",
+          "depth": 2,
+          "path": "chain-fork/a/y.txt",
+          "digest": "714F51782BD82795EBD412B9E2CF2BB184AB53E0DF0346A40C826D7E7F923D9DB95270CCEF594A1DDFE2030519079AEF8A38B80668038D7C3865008E9DC11689"
+        }
+      ],
+      "duplicates": [
+        {
+          "digest": "010F82AB670C0E23FC173D61391A889485A65878794ED7C19EC7E295F47C96935D2277196AE65650F5D372040266876F320FE0A93E309267050D94C62811061F",
+          "paths": [
+            "chain-fork",
+            "chain-fork/a"
+          ]
+        },
+        {
+          "digest": "1F7AA8357E4FF0C0D973F551E45486440BED48EB80E506D150E334C6E192E903813B87496224F4EA596EC53EB0B9B32A4494DFC124C5B113CCDC1D8F692C2D2D",
+          "paths": [
+            "chain-fork/a/b",
+            "chain-fork/a/b/x.txt"
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,105 @@
+{
+  "schema": 1,
+  "case": "error-bad-algorithm",
+  "description": "An algorithm name v1 does not list: v1 yields null digests and an unhandled rejection. fsdigest returns an error before any work.",
+  "sources": [
+    "dup-content"
+  ],
+  "v1": {
+    "version": "1.1.2",
+    "commit": "229c9f9fc349c55dd3045208e96df0319465e9ff"
+  },
+  "fsdigestExpect": {
+    "error": "unknown algorithm"
+  },
+  "results": {
+    "bogus": {
+      "build": true,
+      "digest": null,
+      "entries": [
+        {
+          "type": "D",
+          "depth": 0,
+          "path": "dup-content",
+          "digest": null
+        },
+        {
+          "type": "D",
+          "depth": 1,
+          "path": "dup-content/copy-a",
+          "digest": null
+        },
+        {
+          "type": "F",
+          "depth": 2,
+          "path": "dup-content/copy-a/one.txt",
+          "digest": null
+        },
+        {
+          "type": "D",
+          "depth": 1,
+          "path": "dup-content/copy-b",
+          "digest": null
+        },
+        {
+          "type": "F",
+          "depth": 2,
+          "path": "dup-content/copy-b/renamed.txt",
+          "digest": null
+        },
+        {
+          "type": "F",
+          "depth": 1,
+          "path": "dup-content/different.txt",
+          "digest": null
+        },
+        {
+          "type": "F",
+          "depth": 1,
+          "path": "dup-content/empty-1.bin",
+          "digest": null
+        },
+        {
+          "type": "F",
+          "depth": 1,
+          "path": "dup-content/empty-2.bin",
+          "digest": null
+        },
+        {
+          "type": "F",
+          "depth": 1,
+          "path": "dup-content/one.txt",
+          "digest": null
+        },
+        {
+          "type": "F",
+          "depth": 1,
+          "path": "dup-content/two.txt",
+          "digest": null
+        }
+      ],
+      "duplicates": [
+        {
+          "digest": null,
+          "paths": [
+            "dup-content",
+            "dup-content/copy-a",
+            "dup-content/copy-a/one.txt",
+            "dup-content/copy-b",
+            "dup-content/copy-b/renamed.txt",
+            "dup-content/different.txt",
+            "dup-content/empty-1.bin",
+            "dup-content/empty-2.bin",
+            "dup-content/one.txt",
+            "dup-content/two.txt"
+          ]
+        }
+      ],
+      "unhandled": [
+        "Error encountered when computing the hash. Source:'dup-content/copy-a' Algorithm:'bogus' Error Detail:'Error: Digest method not supported'",
+        "Error encountered when computing the hash. Source:'dup-content/copy-b' Algorithm:'bogus' Error Detail:'Error: Digest method not supported'",
+        "Error encountered when computing the hash. Source:'dup-content' Algorithm:'bogus' Error Detail:'Error: Digest method not supported'"
+      ]
+    }
+  }
+}

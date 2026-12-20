@@ -1,0 +1,302 @@
+{
+  "schema": 1,
+  "case": "nested-empty-only",
+  "description": "Only empty folders, nested: no digest.",
+  "sources": [
+    "nested-empty-only"
+  ],
+  "v1": {
+    "version": "1.1.2",
+    "commit": "229c9f9fc349c55dd3045208e96df0319465e9ff"
+  },
+  "results": {
+    "md5": {
+      "build": true,
+      "digest": null,
+      "entries": [
+        {
+          "type": "D",
+          "depth": 0,
+          "path": "nested-empty-only",
+          "digest": null
+        },
+        {
+          "type": "D",
+          "depth": 1,
+          "path": "nested-empty-only/w",
+          "digest": null
+        },
+        {
+          "type": "D",
+          "depth": 1,
+          "path": "nested-empty-only/x",
+          "digest": null
+        },
+        {
+          "type": "D",
+          "depth": 2,
+          "path": "nested-empty-only/x/y",
+          "digest": null
+        },
+        {
+          "type": "D",
+          "depth": 3,
+          "path": "nested-empty-only/x/y/z",
+          "digest": null
+        }
+      ],
+      "duplicates": [
+        {
+          "digest": null,
+          "paths": [
+            "nested-empty-only",
+            "nested-empty-only/w",
+            "nested-empty-only/x",
+            "nested-empty-only/x/y",
+            "nested-empty-only/x/y/z"
+          ]
+        }
+      ]
+    },
+    "sha1": {
+      "build": true,
+      "digest": null,
+      "entries": [
+        {
+          "type": "D",
+          "depth": 0,
+          "path": "nested-empty-only",
+          "digest": null
+        },
+        {
+          "type": "D",
+          "depth": 1,
+          "path": "nested-empty-only/w",
+          "digest": null
+        },
+        {
+          "type": "D",
+          "depth": 1,
+          "path": "nested-empty-only/x",
+          "digest": null
+        },
+        {
+          "type": "D",
+          "depth": 2,
+          "path": "nested-empty-only/x/y",
+          "digest": null
+        },
+        {
+          "type": "D",
+          "depth": 3,
+          "path": "nested-empty-only/x/y/z",
+          "digest": null
+        }
+      ],
+      "duplicates": [
+        {
+          "digest": null,
+          "paths": [
+            "nested-empty-only",
+            "nested-empty-only/w",
+            "nested-empty-only/x",
+            "nested-empty-only/x/y",
+            "nested-empty-only/x/y/z"
+          ]
+        }
+      ]
+    },
+    "sha224": {
+      "build": true,
+      "digest": null,
+      "entries": [
+        {
+          "type": "D",
+          "depth": 0,
+          "path": "nested-empty-only",
+          "digest": null
+        },
+        {
+          "type": "D",
+          "depth": 1,
+          "path": "nested-empty-only/w",
+          "digest": null
+        },
+        {
+          "type": "D",
+          "depth": 1,
+          "path": "nested-empty-only/x",
+          "digest": null
+        },
+        {
+          "type": "D",
+          "depth": 2,
+          "path": "nested-empty-only/x/y",
+          "digest": null
+        },
+        {
+          "type": "D",
+          "depth": 3,
+          "path": "nested-empty-only/x/y/z",
+          "digest": null
+        }
+      ],
+      "duplicates": [
+        {
+          "digest": null,
+          "paths": [
+            "nested-empty-only",
+            "nested-empty-only/w",
+            "nested-empty-only/x",
+            "nested-empty-only/x/y",
+            "nested-empty-only/x/y/z"
+          ]
+        }
+      ]
+    },
+    "sha256": {
+      "build": true,
+      "digest": null,
+      "entries": [
+        {
+          "type": "D",
+          "depth": 0,
+          "path": "nested-empty-only",
+          "digest": null
+        },
+        {
+          "type": "D",
+          "depth": 1,
+          "path": "nested-empty-only/w",
+          "digest": null
+        },
+        {
+          "type": "D",
+          "depth": 1,
+          "path": "nested-empty-only/x",
+          "digest": null
+        },
+        {
+          "type": "D",
+          "depth": 2,
+          "path": "nested-empty-only/x/y",
+          "digest": null
+        },
+        {
+          "type": "D",
+          "depth": 3,
+          "path": "nested-empty-only/x/y/z",
+          "digest": null
+        }
+      ],
+      "duplicates": [
+        {
+          "digest": null,
+          "paths": [
+            "nested-empty-only",
+            "nested-empty-only/w",
+            "nested-empty-only/x",
+            "nested-empty-only/x/y",
+            "nested-empty-only/x/y/z"
+          ]
+        }
+      ]
+    },
+    "sha384": {
+      "build": true,
+      "digest": null,
+      "entries": [
+        {
+          "type": "D",
+          "depth": 0,
+          "path": "nested-empty-only",
+          "digest": null
+        },
+        {
+          "type": "D",
+          "depth": 1,
+          "path": "nested-empty-only/w",
+          "digest": null
+        },
+        {
+          "type": "D",
+          "depth": 1,
+          "path": "nested-empty-only/x",
+          "digest": null
+        },
+        {
+          "type": "D",
+          "depth": 2,
+          "path": "nested-empty-only/x/y",
+          "digest": null
+        },
+        {
+          "type": "D",
+          "depth": 3,
+          "path": "nested-empty-only/x/y/z",
+          "digest": null
+        }
+      ],
+      "duplicates": [
+        {
+          "digest": null,
+          "paths": [
+            "nested-empty-only",
+            "nested-empty-only/w",
+            "nested-empty-only/x",
+            "nested-empty-only/x/y",
+            "nested-empty-only/x/y/z"
+          ]
+        }
+      ]
+    },
+    "sha512": {
+      "build": true,
+      "digest": null,
+      "entries": [
+        {
+          "type": "D",
+          "depth": 0,
+          "path": "nested-empty-only",
+          "digest": null
+        },
+        {
+          "type": "D",
+          "depth": 1,
+          "path": "nested-empty-only/w",
+          "digest": null
+        },
+        {
+          "type": "D",
+          "depth": 1,
+          "path": "nested-empty-only/x",
+          "digest": null
+        },
+        {
+          "type": "D",
+          "depth": 2,
+          "path": "nested-empty-only/x/y",
+          "digest": null
+        },
+        {
+          "type": "D",
+          "depth": 3,
+          "path": "nested-empty-only/x/y/z",
+          "digest": null
+        }
+      ],
+      "duplicates": [
+        {
+          "digest": null,
+          "paths": [
+            "nested-empty-only",
+            "nested-empty-only/w",
+            "nested-empty-only/x",
+            "nested-empty-only/x/y",
+            "nested-empty-only/x/y/z"
+          ]
+        }
+      ]
+    }
+  }
+}

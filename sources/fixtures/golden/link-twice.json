@@ -1,0 +1,381 @@
+{
+  "schema": 1,
+  "case": "link-twice",
+  "description": "Two sibling links to the same folder, which is not a loop: all three count.",
+  "sources": [
+    "link-twice"
+  ],
+  "v1": {
+    "version": "1.1.2",
+    "commit": "229c9f9fc349c55dd3045208e96df0319465e9ff"
+  },
+  "requires": "symlinks",
+  "results": {
+    "md5": {
+      "build": true,
+      "digest": "FCFF335AE1D9D7AA5CF9655759F92377",
+      "entries": [
+        {
+          "type": "D",
+          "depth": 0,
+          "path": "link-twice",
+          "digest": "FCFF335AE1D9D7AA5CF9655759F92377"
+        },
+        {
+          "type": "D",
+          "depth": 1,
+          "path": "link-twice/l1",
+          "digest": "81CD54E1ED09758AE500B679D30E95E7"
+        },
+        {
+          "type": "F",
+          "depth": 2,
+          "path": "link-twice/l1/s.txt",
+          "digest": "81CD54E1ED09758AE500B679D30E95E7"
+        },
+        {
+          "type": "D",
+          "depth": 1,
+          "path": "link-twice/l2",
+          "digest": "81CD54E1ED09758AE500B679D30E95E7"
+        },
+        {
+          "type": "F",
+          "depth": 2,
+          "path": "link-twice/l2/s.txt",
+          "digest": "81CD54E1ED09758AE500B679D30E95E7"
+        },
+        {
+          "type": "D",
+          "depth": 1,
+          "path": "link-twice/shared",
+          "digest": "81CD54E1ED09758AE500B679D30E95E7"
+        },
+        {
+          "type": "F",
+          "depth": 2,
+          "path": "link-twice/shared/s.txt",
+          "digest": "81CD54E1ED09758AE500B679D30E95E7"
+        }
+      ],
+      "duplicates": [
+        {
+          "digest": "81CD54E1ED09758AE500B679D30E95E7",
+          "paths": [
+            "link-twice/l1",
+            "link-twice/l1/s.txt",
+            "link-twice/l2",
+            "link-twice/l2/s.txt",
+            "link-twice/shared",
+            "link-twice/shared/s.txt"
+          ]
+        }
+      ]
+    },
+    "sha1": {
+      "build": true,
+      "digest": "C12892174314D40E07FF47A7B8F142F134748F73",
+      "entries": [
+        {
+          "type": "D",
+          "depth": 0,
+          "path": "link-twice",
+          "digest": "C12892174314D40E07FF47A7B8F142F134748F73"
+        },
+        {
+          "type": "D",
+          "depth": 1,
+          "path": "link-twice/l1",
+          "digest": "3009D51C11E1FEE7559C67A64DC2397B0F316DE2"
+        },
+        {
+          "type": "F",
+          "depth": 2,
+          "path": "link-twice/l1/s.txt",
+          "digest": "3009D51C11E1FEE7559C67A64DC2397B0F316DE2"
+        },
+        {
+          "type": "D",
+          "depth": 1,
+          "path": "link-twice/l2",
+          "digest": "3009D51C11E1FEE7559C67A64DC2397B0F316DE2"
+        },
+        {
+          "type": "F",
+          "depth": 2,
+          "path": "link-twice/l2/s.txt",
+          "digest": "3009D51C11E1FEE7559C67A64DC2397B0F316DE2"
+        },
+        {
+          "type": "D",
+          "depth": 1,
+          "path": "link-twice/shared",
+          "digest": "3009D51C11E1FEE7559C67A64DC2397B0F316DE2"
+        },
+        {
+          "type": "F",
+          "depth": 2,
+          "path": "link-twice/shared/s.txt",
+          "digest": "3009D51C11E1FEE7559C67A64DC2397B0F316DE2"
+        }
+      ],
+      "duplicates": [
+        {
+          "digest": "3009D51C11E1FEE7559C67A64DC2397B0F316DE2",
+          "paths": [
+            "link-twice/l1",
+            "link-twice/l1/s.txt",
+            "link-twice/l2",
+            "link-twice/l2/s.txt",
+            "link-twice/shared",
+            "link-twice/shared/s.txt"
+          ]
+        }
+      ]
+    },
+    "sha224": {
+      "build": true,
+      "digest": "CDE24C4B65D6558056AD327448D650044C439A830EF5C1C183E10FE8",
+      "entries": [
+        {
+          "type": "D",
+          "depth": 0,
+          "path": "link-twice",
+          "digest": "CDE24C4B65D6558056AD327448D650044C439A830EF5C1C183E10FE8"
+        },
+        {
+          "type": "D",
+          "depth": 1,
+          "path": "link-twice/l1",
+          "digest": "F5BA64F56C568AC3055C6DCA694C4BB8636E1EBF10154CDA482AC825"
+        },
+        {
+          "type": "F",
+          "depth": 2,
+          "path": "link-twice/l1/s.txt",
+          "digest": "F5BA64F56C568AC3055C6DCA694C4BB8636E1EBF10154CDA482AC825"
+        },
+        {
+          "type": "D",
+          "depth": 1,
+          "path": "link-twice/l2",
+          "digest": "F5BA64F56C568AC3055C6DCA694C4BB8636E1EBF10154CDA482AC825"
+        },
+        {
+          "type": "F",
+          "depth": 2,
+          "path": "link-twice/l2/s.txt",
+          "digest": "F5BA64F56C568AC3055C6DCA694C4BB8636E1EBF10154CDA482AC825"
+        },
+        {
+          "type": "D",
+          "depth": 1,
+          "path": "link-twice/shared",
+          "digest": "F5BA64F56C568AC3055C6DCA694C4BB8636E1EBF10154CDA482AC825"
+        },
+        {
+          "type": "F",
+          "depth": 2,
+          "path": "link-twice/shared/s.txt",
+          "digest": "F5BA64F56C568AC3055C6DCA694C4BB8636E1EBF10154CDA482AC825"
+        }
+      ],
+      "duplicates": [
+        {
+          "digest": "F5BA64F56C568AC3055C6DCA694C4BB8636E1EBF10154CDA482AC825",
+          "paths": [
+            "link-twice/l1",
+            "link-twice/l1/s.txt",
+            "link-twice/l2",
+            "link-twice/l2/s.txt",
+            "link-twice/shared",
+            "link-twice/shared/s.txt"
+          ]
+        }
+      ]
+    },
+    "sha256": {
+      "build": true,
+      "digest": "92A99284A8010CF3A6933425E8DDBFD2D9565BA4AF19D58FEDD6455DE159248B",
+      "entries": [
+        {
+          "type": "D",
+          "depth": 0,
+          "path": "link-twice",
+          "digest": "92A99284A8010CF3A6933425E8DDBFD2D9565BA4AF19D58FEDD6455DE159248B"
+        },
+        {
+          "type": "D",
+          "depth": 1,
+          "path": "link-twice/l1",
+          "digest": "8446E508A4DA5677A0090292177A20068ADB8FCC2C048B1759C0137D7BB4926F"
+        },
+        {
+          "type": "F",
+          "depth": 2,
+          "path": "link-twice/l1/s.txt",
+          "digest": "8446E508A4DA5677A0090292177A20068ADB8FCC2C048B1759C0137D7BB4926F"
+        },
+        {
+          "type": "D",
+          "depth": 1,
+          "path": "link-twice/l2",
+          "digest": "8446E508A4DA5677A0090292177A20068ADB8FCC2C048B1759C0137D7BB4926F"
+        },
+        {
+          "type": "F",
+          "depth": 2,
+          "path": "link-twice/l2/s.txt",
+          "digest": "8446E508A4DA5677A0090292177A20068ADB8FCC2C048B1759C0137D7BB4926F"
+        },
+        {
+          "type": "D",
+          "depth": 1,
+          "path": "link-twice/shared",
+          "digest": "8446E508A4DA5677A0090292177A20068ADB8FCC2C048B1759C0137D7BB4926F"
+        },
+        {
+          "type": "F",
+          "depth": 2,
+          "path": "link-twice/shared/s.txt",
+          "digest": "8446E508A4DA5677A0090292177A20068ADB8FCC2C048B1759C0137D7BB4926F"
+        }
+      ],
+      "duplicates": [
+        {
+          "digest": "8446E508A4DA5677A0090292177A20068ADB8FCC2C048B1759C0137D7BB4926F",
+          "paths": [
+            "link-twice/l1",
+            "link-twice/l1/s.txt",
+            "link-twice/l2",
+            "link-twice/l2/s.txt",
+            "link-twice/shared",
+            "link-twice/shared/s.txt"
+          ]
+        }
+      ]
+    },
+    "sha384": {
+      "build": true,
+      "digest": "739D62545FACF822CE27B715BCCF85C815ADB3445B7E36B371E436380EF266C0418CA384157DB0B431E9C57F1B13009A",
+      "entries": [
+        {
+          "type": "D",
+          "depth": 0,
+          "path": "link-twice",
+          "digest": "739D62545FACF822CE27B715BCCF85C815ADB3445B7E36B371E436380EF266C0418CA384157DB0B431E9C57F1B13009A"
+        },
+        {
+          "type": "D",
+          "depth": 1,
+          "path": "link-twice/l1",
+          "digest": "7BC282E0F73BB94E229AE68242825E50BD93BD5E5385215423C2FF55B51F0A33BFA75796E4CBF7EE3EF816E1CBDE4C63"
+        },
+        {
+          "type": "F",
+          "depth": 2,
+          "path": "link-twice/l1/s.txt",
+          "digest": "7BC282E0F73BB94E229AE68242825E50BD93BD5E5385215423C2FF55B51F0A33BFA75796E4CBF7EE3EF816E1CBDE4C63"
+        },
+        {
+          "type": "D",
+          "depth": 1,
+          "path": "link-twice/l2",
+          "digest": "7BC282E0F73BB94E229AE68242825E50BD93BD5E5385215423C2FF55B51F0A33BFA75796E4CBF7EE3EF816E1CBDE4C63"
+        },
+        {
+          "type": "F",
+          "depth": 2,
+          "path": "link-twice/l2/s.txt",
+          "digest": "7BC282E0F73BB94E229AE68242825E50BD93BD5E5385215423C2FF55B51F0A33BFA75796E4CBF7EE3EF816E1CBDE4C63"
+        },
+        {
+          "type": "D",
+          "depth": 1,
+          "path": "link-twice/shared",
+          "digest": "7BC282E0F73BB94E229AE68242825E50BD93BD5E5385215423C2FF55B51F0A33BFA75796E4CBF7EE3EF816E1CBDE4C63"
+        },
+        {
+          "type": "F",
+          "depth": 2,
+          "path": "link-twice/shared/s.txt",
+          "digest": "7BC282E0F73BB94E229AE68242825E50BD93BD5E5385215423C2FF55B51F0A33BFA75796E4CBF7EE3EF816E1CBDE4C63"
+        }
+      ],
+      "duplicates": [
+        {
+          "digest": "7BC282E0F73BB94E229AE68242825E50BD93BD5E5385215423C2FF55B51F0A33BFA75796E4CBF7EE3EF816E1CBDE4C63",
+          "paths": [
+            "link-twice/l1",
+            "link-twice/l1/s.txt",
+            "link-twice/l2",
+            "link-twice/l2/s.txt",
+            "link-twice/shared",
+            "link-twice/shared/s.txt"
+          ]
+        }
+      ]
+    },
+    "sha512": {
+      "build": true,
+      "digest": "9DC5CE232881444D97AC300CDE2EEEA1E3240B4483C680C851629B64A21B9A0AF6A67A1C42AA9318DF8FE0B0C12555651FC4D4E3B25694E014D6ED467D9B803D",
+      "entries": [
+        {
+          "type": "D",
+          "depth": 0,
+          "path": "link-twice",
+          "digest": "9DC5CE232881444D97AC300CDE2EEEA1E3240B4483C680C851629B64A21B9A0AF6A67A1C42AA9318DF8FE0B0C12555651FC4D4E3B25694E014D6ED467D9B803D"
+        },
+        {
+          "type": "D",
+          "depth": 1,
+          "path": "link-twice/l1",
+          "digest": "B35AFB78A3C7F9BAAFA3155D460246461E0CAA0CE811AC417B53820E2CD51537C951F146617759D4AE73D509FEFFD0F488C4450812ADA2C5CE57B097A5711A15"
+        },
+        {
+          "type": "F",
+          "depth": 2,
+          "path": "link-twice/l1/s.txt",
+          "digest": "B35AFB78A3C7F9BAAFA3155D460246461E0CAA0CE811AC417B53820E2CD51537C951F146617759D4AE73D509FEFFD0F488C4450812ADA2C5CE57B097A5711A15"
+        },
+        {
+          "type": "D",
+          "depth": 1,
+          "path": "link-twice/l2",
+          "digest": "B35AFB78A3C7F9BAAFA3155D460246461E0CAA0CE811AC417B53820E2CD51537C951F146617759D4AE73D509FEFFD0F488C4450812ADA2C5CE57B097A5711A15"
+        },
+        {
+          "type": "F",
+          "depth": 2,
+          "path": "link-twice/l2/s.txt",
+          "digest": "B35AFB78A3C7F9BAAFA3155D460246461E0CAA0CE811AC417B53820E2CD51537C951F146617759D4AE73D509FEFFD0F488C4450812ADA2C5CE57B097A5711A15"
+        },
+        {
+          "type": "D",
+          "depth": 1,
+          "path": "link-twice/shared",
+          "digest": "B35AFB78A3C7F9BAAFA3155D460246461E0CAA0CE811AC417B53820E2CD51537C951F146617759D4AE73D509FEFFD0F488C4450812ADA2C5CE57B097A5711A15"
+        },
+        {
+          "type": "F",
+          "depth": 2,
+          "path": "link-twice/shared/s.txt",
+          "digest": "B35AFB78A3C7F9BAAFA3155D460246461E0CAA0CE811AC417B53820E2CD51537C951F146617759D4AE73D509FEFFD0F488C4450812ADA2C5CE57B097A5711A15"
+        }
+      ],
+      "duplicates": [
+        {
+          "digest": "B35AFB78A3C7F9BAAFA3155D460246461E0CAA0CE811AC417B53820E2CD51537C951F146617759D4AE73D509FEFFD0F488C4450812ADA2C5CE57B097A5711A15",
+          "paths": [
+            "link-twice/l1",
+            "link-twice/l1/s.txt",
+            "link-twice/l2",
+            "link-twice/l2/s.txt",
+            "link-twice/shared",
+            "link-twice/shared/s.txt"
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,320 @@
+{
+  "schema": 1,
+  "case": "unicode",
+  "description": "File and folder names with spaces, accented letters, Japanese and an emoji.",
+  "sources": [
+    "unicode"
+  ],
+  "v1": {
+    "version": "1.1.2",
+    "commit": "229c9f9fc349c55dd3045208e96df0319465e9ff"
+  },
+  "results": {
+    "md5": {
+      "build": true,
+      "digest": "EE85A4E81CD52804EB0026E47F153B8A",
+      "entries": [
+        {
+          "type": "D",
+          "depth": 0,
+          "path": "unicode",
+          "digest": "EE85A4E81CD52804EB0026E47F153B8A"
+        },
+        {
+          "type": "D",
+          "depth": 1,
+          "path": "unicode/日本語",
+          "digest": "988806840364F169BC978B65C531553B"
+        },
+        {
+          "type": "F",
+          "depth": 2,
+          "path": "unicode/日本語/ファイル.txt",
+          "digest": "988806840364F169BC978B65C531553B"
+        },
+        {
+          "type": "F",
+          "depth": 1,
+          "path": "unicode/héllo wörld.txt",
+          "digest": "1FEA1DE983D757A9027910327811FDC3"
+        },
+        {
+          "type": "F",
+          "depth": 1,
+          "path": "unicode/with space.txt",
+          "digest": "1918A2F3008A9EFA83C2F5D8B5C92925"
+        },
+        {
+          "type": "F",
+          "depth": 1,
+          "path": "unicode/🙂.txt",
+          "digest": "BED199AF91089EA406750EB809F216A2"
+        }
+      ],
+      "duplicates": [
+        {
+          "digest": "988806840364F169BC978B65C531553B",
+          "paths": [
+            "unicode/日本語",
+            "unicode/日本語/ファイル.txt"
+          ]
+        }
+      ]
+    },
+    "sha1": {
+      "build": true,
+      "digest": "A7B997D349180199FD6399D764CD4E94DCB83525",
+      "entries": [
+        {
+          "type": "D",
+          "depth": 0,
+          "path": "unicode",
+          "digest": "A7B997D349180199FD6399D764CD4E94DCB83525"
+        },
+        {
+          "type": "D",
+          "depth": 1,
+          "path": "unicode/日本語",
+          "digest": "A857F6B740921E2572D72738E8978AED09EBBF26"
+        },
+        {
+          "type": "F",
+          "depth": 2,
+          "path": "unicode/日本語/ファイル.txt",
+          "digest": "A857F6B740921E2572D72738E8978AED09EBBF26"
+        },
+        {
+          "type": "F",
+          "depth": 1,
+          "path": "unicode/héllo wörld.txt",
+          "digest": "ABF2CA0B186416BC5504ADFF51DCE65D16046130"
+        },
+        {
+          "type": "F",
+          "depth": 1,
+          "path": "unicode/with space.txt",
+          "digest": "7537E926B03ACCABFA6AD825DB6726208178111D"
+        },
+        {
+          "type": "F",
+          "depth": 1,
+          "path": "unicode/🙂.txt",
+          "digest": "3149F0B47582361D84DB3EEA77E489EC9FD3EB9F"
+        }
+      ],
+      "duplicates": [
+        {
+          "digest": "A857F6B740921E2572D72738E8978AED09EBBF26",
+          "paths": [
+            "unicode/日本語",
+            "unicode/日本語/ファイル.txt"
+          ]
+        }
+      ]
+    },
+    "sha224": {
+      "build": true,
+      "digest": "3BC5814C944C4B9623AC0219AF3AA33124C550C889ED1F9B12613CC3",
+      "entries": [
+        {
+          "type": "D",
+          "depth": 0,
+          "path": "unicode",
+          "digest": "3BC5814C944C4B9623AC0219AF3AA33124C550C889ED1F9B12613CC3"
+        },
+        {
+          "type": "D",
+          "depth": 1,
+          "path": "unicode/日本語",
+          "digest": "A655DA6D5258B2679D3C5C549B4F75ED47FE8B355A15A8E37A7760B4"
+        },
+        {
+          "type": "F",
+          "depth": 2,
+          "path": "unicode/日本語/ファイル.txt",
+          "digest": "A655DA6D5258B2679D3C5C549B4F75ED47FE8B355A15A8E37A7760B4"
+        },
+        {
+          "type": "F",
+          "depth": 1,
+          "path": "unicode/héllo wörld.txt",
+          "digest": "7E72816A870F482F2D9CF769AB69E0D0A5B612D473304BA60B85CAB1"
+        },
+        {
+          "type": "F",
+          "depth": 1,
+          "path": "unicode/with space.txt",
+          "digest": "FE3560860D4B8FE6F2294415DF4A4079CEEF534B4F2B64256287552A"
+        },
+        {
+          "type": "F",
+          "depth": 1,
+          "path": "unicode/🙂.txt",
+          "digest": "0DBBAAE577BD2081960EBB565A58EB0865BA8E829C25E8B937DE8742"
+        }
+      ],
+      "duplicates": [
+        {
+          "digest": "A655DA6D5258B2679D3C5C549B4F75ED47FE8B355A15A8E37A7760B4",
+          "paths": [
+            "unicode/日本語",
+            "unicode/日本語/ファイル.txt"
+          ]
+        }
+      ]
+    },
+    "sha256": {
+      "build": true,
+      "digest": "6A525E1526054C681D737A36494DF48A67E505C5DFBCC8D4C154A90D54A3C5B3",
+      "entries": [
+        {
+          "type": "D",
+          "depth": 0,
+          "path": "unicode",
+          "digest": "6A525E1526054C681D737A36494DF48A67E505C5DFBCC8D4C154A90D54A3C5B3"
+        },
+        {
+          "type": "D",
+          "depth": 1,
+          "path": "unicode/日本語",
+          "digest": "AC3BA4ED253771C79C2DF37A40FE5C060B82FFC4AD70100323B2B5083A6435C6"
+        },
+        {
+          "type": "F",
+          "depth": 2,
+          "path": "unicode/日本語/ファイル.txt",
+          "digest": "AC3BA4ED253771C79C2DF37A40FE5C060B82FFC4AD70100323B2B5083A6435C6"
+        },
+        {
+          "type": "F",
+          "depth": 1,
+          "path": "unicode/héllo wörld.txt",
+          "digest": "51C851CE3EF5D2E54106CC26AF09A850F292D5814AB393D6DF12375555809CEB"
+        },
+        {
+          "type": "F",
+          "depth": 1,
+          "path": "unicode/with space.txt",
+          "digest": "EF74FB330DE9985464940157C134286C71A252A4F5F469424524E4E16138D373"
+        },
+        {
+          "type": "F",
+          "depth": 1,
+          "path": "unicode/🙂.txt",
+          "digest": "6F3B9CF15A5B5818EEB4DC1E050266C018C24CE268ECAB5866CFBA83C628A9B1"
+        }
+      ],
+      "duplicates": [
+        {
+          "digest": "AC3BA4ED253771C79C2DF37A40FE5C060B82FFC4AD70100323B2B5083A6435C6",
+          "paths": [
+            "unicode/日本語",
+            "unicode/日本語/ファイル.txt"
+          ]
+        }
+      ]
+    },
+    "sha384": {
+      "build": true,
+      "digest": "584214D475228441B47B1B85F42989A5CFFD1B45E214D2307AED5FCF85743FDFB75DF06BCC0EBA38C08D0EABCE44564D",
+      "entries": [
+        {
+          "type": "D",
+          "depth": 0,
+          "path": "unicode",
+          "digest": "584214D475228441B47B1B85F42989A5CFFD1B45E214D2307AED5FCF85743FDFB75DF06BCC0EBA38C08D0EABCE44564D"
+        },
+        {
+          "type": "D",
+          "depth": 1,
+          "path": "unicode/日本語",
+          "digest": "13C86C1BA6CD4D802265688EB8ABC8D99ED888DAD534C7F451BE26588CBF09D26AAFE74504000FB3023846320AADC2D8"
+        },
+        {
+          "type": "F",
+          "depth": 2,
+          "path": "unicode/日本語/ファイル.txt",
+          "digest": "13C86C1BA6CD4D802265688EB8ABC8D99ED888DAD534C7F451BE26588CBF09D26AAFE74504000FB3023846320AADC2D8"
+        },
+        {
+          "type": "F",
+          "depth": 1,
+          "path": "unicode/héllo wörld.txt",
+          "digest": "8A0EDC42A6CF0DE90CD97E7CC49CB81F77A3248AB1D1A1ADB6B6D996680613176995EB9B41D0A8E00BE1623C716260C7"
+        },
+        {
+          "type": "F",
+          "depth": 1,
+          "path": "unicode/with space.txt",
+          "digest": "D1FA03DA287AA253A1833E3F7305CFED25738E15A999ADB586BFD3967599F8B69081D4B39C27CD258071678D79AEB68F"
+        },
+        {
+          "type": "F",
+          "depth": 1,
+          "path": "unicode/🙂.txt",
+          "digest": "5BAD702FC9BD3374DD64538915602BD0A7E6E02FC623B4A5489A43803DC0F024150A7FAFB82A7D410C86EB01CE3CA4A9"
+        }
+      ],
+      "duplicates": [
+        {
+          "digest": "13C86C1BA6CD4D802265688EB8ABC8D99ED888DAD534C7F451BE26588CBF09D26AAFE74504000FB3023846320AADC2D8",
+          "paths": [
+            "unicode/日本語",
+            "unicode/日本語/ファイル.txt"
+          ]
+        }
+      ]
+    },
+    "sha512": {
+      "build": true,
+      "digest": "151DF1311D3FB0ADECE6DAD3123266BD9D173BDCFAB59DD134B5D40627EFC888C182EE86DFEA7F0AE3E5C7AD88567C86B3B388947175860CA61BCA5BB64013C6",
+      "entries": [
+        {
+          "type": "D",
+          "depth": 0,
+          "path": "unicode",
+          "digest": "151DF1311D3FB0ADECE6DAD3123266BD9D173BDCFAB59DD134B5D40627EFC888C182EE86DFEA7F0AE3E5C7AD88567C86B3B388947175860CA61BCA5BB64013C6"
+        },
+        {
+          "type": "D",
+          "depth": 1,
+          "path": "unicode/日本語",
+          "digest": "F4D0F725E6EE04CCB00FBD99314BE74E5BB1AAC6DE59AAE6B350D49127474A4816422A5335A4F921498F19BD46E8B5E904F1FE17DD4C3A63840624D1509E0D48"
+        },
+        {
+          "type": "F",
+          "depth": 2,
+          "path": "unicode/日本語/ファイル.txt",
+          "digest": "F4D0F725E6EE04CCB00FBD99314BE74E5BB1AAC6DE59AAE6B350D49127474A4816422A5335A4F921498F19BD46E8B5E904F1FE17DD4C3A63840624D1509E0D48"
+        },
+        {
+          "type": "F",
+          "depth": 1,
+          "path": "unicode/héllo wörld.txt",
+          "digest": "6A9A10307C43A0EC1486B9F36BAAD7571E640C80CA5718AE07D1A957F9182C186CD66D6344436D0A0E4EFAFEB9133118D044CA876B9EE2599A5E7B125286C539"
+        },
+        {
+          "type": "F",
+          "depth": 1,
+          "path": "unicode/with space.txt",
+          "digest": "9369890EB4837B1481B60EE48869B99ADC8088FB153469171F0AC814374F1D7F9FF4545BFD7F93C4715AEE8A606A1D0BA096253A41707911E9275D5331432C14"
+        },
+        {
+          "type": "F",
+          "depth": 1,
+          "path": "unicode/🙂.txt",
+          "digest": "5FFCAE167568CD487D166C90373D581FEE103508747189FEF58D7ADA74689B7112FB8DD370D0D9DE366357629DF49BE2EBE6027221263A64EEFA314DDA75DDAB"
+        }
+      ],
+      "duplicates": [
+        {
+          "digest": "F4D0F725E6EE04CCB00FBD99314BE74E5BB1AAC6DE59AAE6B350D49127474A4816422A5335A4F921498F19BD46E8B5E904F1FE17DD4C3A63840624D1509E0D48",
+          "paths": [
+            "unicode/日本語",
+            "unicode/日本語/ファイル.txt"
+          ]
+        }
+      ]
+    }
+  }
+}
