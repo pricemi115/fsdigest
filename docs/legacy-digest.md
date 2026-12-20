@@ -14,7 +14,7 @@ Where fsdigest deliberately differs from v1, the text says so. Those differences
 
 - `fs.stat` follows symlinks, so a link to a file is a File and a link to a directory is a Directory. Verified (`link-file`, `link-dir`).
 - Any child that fails the `R_OK` check is skipped silently. Verified for an unreadable file (`unreadable`), a dangling link (`link-dangling`) and a link chain the OS refuses to resolve (`link-chain`).
-- Anything else (FIFO, socket, device) is skipped silently. *(code reading)*
+- Anything else (FIFO, socket, device) is skipped silently. *(code reading)* fsdigest records such a node with status `skipped`; it is left out of digests and the legacy report, is not counted as unreadable, and does not change the exit status. As a root path it is an error.
 - A Batch exists only at the root, at depth 0. Its `Source` is the element paths joined with `,`.
 - Dot files and hidden items (`.DS_Store`, `.git/`, Windows Hidden/System attributes) are always included, as in v1. Verified for dot files and a `.DS_Store` (`hidden`, `hidden-dsstore`); the Windows attributes are *(code reading)*.
 

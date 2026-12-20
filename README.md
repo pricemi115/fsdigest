@@ -9,8 +9,18 @@ Windows.
 
 ## Status
 
-Pre-release. The repository currently holds only the project scaffold; there
-is no hashing functionality yet.
+Early 0.x. The Rust core and the `fsdigest` command-line tool work: they hash
+files and folders with MD5, SHA-1, SHA-224, SHA-256, SHA-384 and SHA-512 and
+reproduce the digests of grumptech-fs-hasher v1.1.2 (see
+[docs/legacy-digest.md](docs/legacy-digest.md)). Current limits: hashing is
+sequential, with no progress reporting, cancellation, duplicate listing or
+exclude options, and the npm, Swift and PowerShell packages are not built yet.
+Nothing is published.
+
+```bash
+cd sources
+cargo run -p fsdigest -- --format tree path/to/folder
+```
 
 ## Building
 

@@ -2,17 +2,169 @@
 
 //! The `fsdigest` command-line entry point.
 //!
-//! The tool will parse its arguments, call into `fsdigest-core` and stream
-//! results as JSON lines. It does nothing yet.
+//! Parses the arguments, builds and hashes the tree with `fsdigest-core`, and
+//! prints it as a listing, as JSON lines or as v1's CSV report.
+//!
+//! Exit status: 0 on success; 1 when everything was hashed but some nodes could
+//! not be read or a link loop was skipped; 2 for a usage or fatal error.
+
+mod args;
+mod json;
+mod output;
+
+use std::ffi::OsString;
+use std::io::{self, BufWriter, Write};
+use std::process::ExitCode;
+use std::time::Instant;
+
+use args::{Command, Format, Run};
+use fsdigest_core::{Options, build_batch, build_single};
+
+/// The version line printed by `--version`: this tool's version and build number.
+const VERSION_LINE: &str = concat!(
+    "fsdigest ",
+    env!("CARGO_PKG_VERSION"),
+    " (build ",
+    env!("FSDIGEST_BUILD"),
+    ")"
+);
 
 /// Program entry point.
 ///
+/// # Returns
+/// `ExitCode`: 0, 1 or 2 as described in the file header.
+fn main() -> ExitCode {
+    ExitCode::from(run(std::env::args_os().skip(1)))
+}
+
+/// Runs the tool for a list of arguments.
+///
 /// # Arguments
-/// None.
+/// * `args` (`impl IntoIterator<Item = OsString>`): the arguments after the
+///   program name.
 ///
 /// # Returns
-/// `()`: nothing; the process exits with status 0.
+/// `u8`: the exit status.
+fn run(args: impl IntoIterator<Item = OsString>) -> u8 {
+    match args::parse(args) {
+        Ok(Command::Help) => print_line(args::USAGE.trim_end()),
+        Ok(Command::Version) => print_line(VERSION_LINE),
+        Ok(Command::Run(request)) => execute(&request),
+        Err(error) => {
+            report_error(error.format, "usage", &error.message, None);
+            2
+        }
+    }
+}
+
+/// Prints one line to standard output.
 ///
-/// # Errors
-/// None.
-fn main() {}
+/// # Arguments
+/// * `text` (`&str`): the line, without a newline.
+///
+/// # Returns
+/// `u8`: 0 on success, 2 if standard output cannot be written.
+fn print_line(text: &str) -> u8 {
+    match writeln!(io::stdout(), "{text}") {
+        Ok(()) => 0,
+        Err(_) => 2,
+    }
+}
+
+/// Writes an error to standard error: a JSON record for `--format jsonl`,
+/// plain text otherwise.
+///
+/// # Arguments
+/// * `format` (`Format`): the requested output format.
+/// * `code` (`&str`): the machine-readable error code.
+/// * `message` (`&str`): the description.
+/// * `path` (`Option<&str>`): the path concerned, if any.
+///
+/// # Returns
+/// `()`: nothing; a failure to write is ignored, as there is nowhere to report it.
+fn report_error(format: Format, code: &str, message: &str, path: Option<&str>) {
+    let mut stderr = io::stderr();
+    let _ = match format {
+        Format::Jsonl => writeln!(stderr, "{}", output::error_line(code, message, path)),
+        _ => writeln!(stderr, "fsdigest: {message}"),
+    };
+}
+
+/// Builds, hashes and prints.
+///
+/// # Arguments
+/// * `request` (`&Run`): the algorithm, format and paths.
+///
+/// # Returns
+/// `u8`: 0 if everything was read, 1 if some nodes were not, 2 on a fatal
+/// error or if output could not be written.
+fn execute(request: &Run) -> u8 {
+    let started = Instant::now();
+    let built = match request.paths.as_slice() {
+        [only] => build_single(only),
+        many => build_batch(many),
+    };
+    let mut tree = match built {
+        Ok(tree) => tree,
+        Err(error) => {
+            let path = error.path().map(|p| p.to_string_lossy().into_owned());
+            report_error(
+                request.format,
+                error.code(),
+                &error.to_string(),
+                path.as_deref(),
+            );
+            return 2;
+        }
+    };
+    tree.compute(&Options::new(request.algorithm));
+    let elapsed_ms = u64::try_from(started.elapsed().as_millis()).unwrap_or(u64::MAX);
+
+    let mut out = BufWriter::new(io::stdout().lock());
+    let written = match request.format {
+        Format::Tree => output::write_tree(&mut out, &tree),
+        Format::Jsonl => output::write_jsonl(&mut out, &tree, request.algorithm, elapsed_ms),
+        Format::CsvLegacy => output::write_csv_legacy(&mut out, &tree),
+    }
+    .and_then(|()| out.flush());
+    exit_status(written, tree.totals().unreadable > 0)
+}
+
+/// Decides the exit status once output is finished.
+///
+/// A closed pipe (`fsdigest ... | head -1`) means the reader had enough, which
+/// is not a failure, so it keeps the status the tree itself earned.
+///
+/// # Arguments
+/// * `written` (`io::Result<()>`): the outcome of writing the output.
+/// * `unreadable` (`bool`): whether some node could not be read.
+///
+/// # Returns
+/// `u8`: 0, or 1 if `unreadable`; 2 if output failed for any reason but a closed pipe.
+fn exit_status(written: io::Result<()>, unreadable: bool) -> u8 {
+    match written {
+        Ok(()) => u8::from(unreadable),
+        Err(error) if error.kind() == io::ErrorKind::BrokenPipe => u8::from(unreadable),
+        Err(_) => 2,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Success is 0 or 1 by readability; a closed pipe changes nothing; any
+    /// other write error is fatal.
+    #[test]
+    fn exit_statuses() {
+        assert_eq!(exit_status(Ok(()), false), 0);
+        assert_eq!(exit_status(Ok(()), true), 1);
+        let pipe = || Err(io::Error::from(io::ErrorKind::BrokenPipe));
+        assert_eq!(exit_status(pipe(), false), 0);
+        assert_eq!(exit_status(pipe(), true), 1);
+        assert_eq!(
+            exit_status(Err(io::Error::from(io::ErrorKind::PermissionDenied)), false),
+            2
+        );
+    }
+}

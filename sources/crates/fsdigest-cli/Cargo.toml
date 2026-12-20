@@ -11,3 +11,9 @@ publish.workspace = true
 [[bin]]
 name = "fsdigest"
 path = "src/main.rs"
+
+[dependencies]
+fsdigest-core = { path = "../fsdigest-core" }
+
+[dev-dependencies]
+tempfile = "3"

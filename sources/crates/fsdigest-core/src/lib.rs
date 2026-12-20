@@ -2,6 +2,37 @@
 
 //! The fsdigest core library.
 //!
-//! This crate will hold the hashing engine shared by the command-line tool and
-//! by every language binding. It is intentionally empty until the digest
-//! rules are implemented.
+//! This crate holds the hashing engine shared by the command-line tool and by
+//! every language binding. It builds a tree of the files and folders under one
+//! or more paths, hashes every file, and combines the digests with the legacy
+//! rule: a folder's digest is the hash of its children's sorted digests, so
+//! names and folder structure never change a digest. The rule reproduces
+//! grumptech-fs-hasher v1.1.2; see `docs/legacy-digest.md` in the repository.
+//!
+//! ```no_run
+//! use std::path::Path;
+//! use fsdigest_core::{build_single, Options};
+//!
+//! let mut tree = build_single(Path::new("some/folder"))?;
+//! let root = tree.compute(&Options::default());
+//! println!("{}", root.map_or("(none)".to_string(), |d| d.to_string()));
+//! # Ok::<(), fsdigest_core::Error>(())
+//! ```
+
+mod algorithm;
+mod digest;
+mod error;
+mod hash;
+mod node;
+mod tree;
+mod walk;
+
+pub use algorithm::Algorithm;
+pub use digest::Digest;
+pub use error::Error;
+pub use node::{CycleKind, Entries, Node, NodeKind, NodeStatus};
+pub use tree::{Mode, Options, Totals, Tree};
+pub use walk::{build_batch, build_single};
+
+/// The library version, the same string every binding reports.
+pub const VERSION: &str = env!("CARGO_PKG_VERSION");
