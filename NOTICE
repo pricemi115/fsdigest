@@ -1,0 +1,11 @@
+fsdigest
+Copyright 2026 Michael Price (GrumpTech)
+
+This product includes software developed by Michael Price (GrumpTech).
+
+Licensed under either the Apache License, Version 2.0 (LICENSE-APACHE) or the
+MIT License (LICENSE-MIT), at your option.
+
+This source tree currently contains no third-party code and has no
+dependencies. Released binaries and packages will ship a THIRD-PARTY-NOTICES
+file listing every library compiled into them, with its license text.

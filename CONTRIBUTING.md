@@ -1,0 +1,55 @@
+# Contributing
+
+## Build and test
+
+You need a current stable Rust toolchain (`rustup`), and a POSIX shell for the
+tools.
+
+```bash
+cd sources
+cargo build
+cargo test
+```
+
+The project version lives in the root `VERSION` file. After changing it, run
+the sync tool, then check that every manifest agrees:
+
+```bash
+sources/tools/sync-version
+sources/tools/sync-version --check
+```
+
+The tool has its own tests:
+
+```bash
+sources/tools/tests/sync-version.test.sh
+```
+
+## Coding standards
+
+- Every source and script file starts with
+  `SPDX-License-Identifier: MIT OR Apache-2.0` as its first line (second line
+  after a shebang).
+- Every file has a header comment saying what it holds and why it exists.
+- Every function has a header giving its purpose, each argument's type and
+  meaning, the return type and meaning, and any errors it can return.
+  Public types and their public fields get a one-line description.
+- Comments explain *why*, never what the code does. Don't reference plans,
+  milestones or phases in code or comments.
+- New logic comes with tests.
+- Keep dependencies minimal. Prefer the standard library, and justify any new
+  dependency in the change that adds it.
+
+## Commits and pull requests
+
+- Write a short imperative title and a body explaining why the change is
+  needed.
+- Add an entry under `[Unreleased]` in `CHANGELOG.md` for any user-visible
+  change.
+
+## License of contributions
+
+Unless you explicitly state otherwise, any contribution intentionally
+submitted for inclusion in this project, as defined in the Apache-2.0
+license, is dual licensed as described in the README, without any additional
+terms or conditions.

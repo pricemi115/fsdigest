@@ -1,0 +1,94 @@
+#!/bin/sh
+# SPDX-License-Identifier: MIT OR Apache-2.0
+#
+# Keeps every manifest's version equal to the single source of truth, the
+# VERSION file at the repository root.
+#
+# Usage:
+#   sync-version           rewrite each manifest to match VERSION
+#   sync-version --check   change nothing; exit 1 if any manifest differs
+#
+# The repository root defaults to two levels above this script; set
+# FSDIGEST_ROOT to point at another tree (used by the tests).
+
+set -eu
+
+mode=sync
+case "${1:-}" in
+    "") ;;
+    --check) mode=check ;;
+    *)
+        echo "usage: sync-version [--check]" >&2
+        exit 2
+        ;;
+esac
+
+root=${FSDIGEST_ROOT:-$(cd "$(dirname "$0")/../.." && pwd)}
+
+# Reads and validates the version in VERSION.
+# Arguments: none.
+# Returns: prints the version (MAJOR.MINOR.PATCH, digits only) on stdout.
+# Errors: exits 2 if VERSION is missing or not a plain MAJOR.MINOR.PATCH.
+read_version() {
+    if [ ! -f "$root/VERSION" ]; then
+        echo "sync-version: $root/VERSION not found" >&2
+        exit 2
+    fi
+    v=$(tr -d '[:space:]' < "$root/VERSION")
+    case "$v" in
+        [0-9]*.[0-9]*.[0-9]*) ;;
+        *)
+            echo "sync-version: VERSION must be MAJOR.MINOR.PATCH, got '$v'" >&2
+            exit 2
+            ;;
+    esac
+    if printf '%s' "$v" | grep -Eq '[^0-9.]|\.\.|^\.|\.$'; then
+        echo "sync-version: VERSION must be MAJOR.MINOR.PATCH, got '$v'" >&2
+        exit 2
+    fi
+    printf '%s\n' "$v"
+}
+
+# Prints the version recorded in the workspace manifest.
+# Arguments: none.
+# Returns: prints the value of `version` under [workspace.package], or nothing
+#   if the manifest has none.
+current_cargo_version() {
+    awk '/^\[/ { sec = $0 }
+         sec == "[workspace.package]" && /^version = / {
+             gsub(/^version = "|"$/, "")
+             print
+             exit
+         }' "$root/sources/Cargo.toml"
+}
+
+# Rewrites the version under [workspace.package] in the workspace manifest.
+# Arguments: $1 (string) the new version.
+# Returns: nothing; edits sources/Cargo.toml in place.
+write_cargo_version() {
+    tmp=$(mktemp)
+    awk -v v="$1" '/^\[/ { sec = $0 }
+                   sec == "[workspace.package]" && /^version = / {
+                       print "version = \"" v "\""
+                       next
+                   }
+                   { print }' "$root/sources/Cargo.toml" > "$tmp"
+    cat "$tmp" > "$root/sources/Cargo.toml"
+    rm -f "$tmp"
+}
+
+version=$(read_version)
+status=0
+
+found=$(current_cargo_version)
+if [ "$found" = "$version" ]; then
+    echo "sources/Cargo.toml: $version (ok)"
+elif [ "$mode" = check ]; then
+    echo "sources/Cargo.toml: has '${found:-none}', VERSION is $version" >&2
+    status=1
+else
+    write_cargo_version "$version"
+    echo "sources/Cargo.toml: updated to $version"
+fi
+
+exit "$status"
