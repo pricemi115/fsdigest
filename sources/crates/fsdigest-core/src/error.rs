@@ -27,19 +27,22 @@ pub enum Error {
     UnknownAlgorithm(String),
     /// No path was given, or every path was empty.
     NoSources,
+    /// The computation was cancelled before it finished.
+    Cancelled,
 }
 
 impl Error {
     /// Returns the stable machine-readable code for this error.
     ///
     /// # Returns
-    /// `&'static str`: `not_found`, `io` or `usage`, matching the `code` field
-    /// of the command-line tool's JSON error record.
+    /// `&'static str`: `not_found`, `io`, `usage` or `cancelled`, matching the
+    /// `code` field of the command-line tool's JSON error record.
     pub fn code(&self) -> &'static str {
         match self {
             Error::NotFound(_) => "not_found",
             Error::NotReadable { .. } => "io",
             Error::UnknownAlgorithm(_) | Error::NoSources => "usage",
+            Error::Cancelled => "cancelled",
         }
     }
 
@@ -51,7 +54,7 @@ impl Error {
     pub fn path(&self) -> Option<&Path> {
         match self {
             Error::NotFound(path) | Error::NotReadable { path, .. } => Some(path),
-            Error::UnknownAlgorithm(_) | Error::NoSources => None,
+            Error::UnknownAlgorithm(_) | Error::NoSources | Error::Cancelled => None,
         }
     }
 }
@@ -73,6 +76,7 @@ impl fmt::Display for Error {
                 "unknown algorithm '{name}' (expected md5, sha1, sha224, sha256, sha384 or sha512)"
             ),
             Error::NoSources => write!(f, "no path given"),
+            Error::Cancelled => write!(f, "cancelled"),
         }
     }
 }
@@ -97,6 +101,8 @@ mod tests {
         assert_eq!(locked.to_string(), "c: permission denied");
         assert_eq!(Error::UnknownAlgorithm("x".into()).code(), "usage");
         assert_eq!(Error::NoSources.path(), None);
+        assert_eq!(Error::Cancelled.code(), "cancelled");
+        assert_eq!(Error::Cancelled.to_string(), "cancelled");
     }
 
     /// The unknown-algorithm message names the bad value and the choices.

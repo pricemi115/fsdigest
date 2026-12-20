@@ -11,26 +11,30 @@
 //!
 //! ```no_run
 //! use std::path::Path;
-//! use fsdigest_core::{build_single, Options};
+//! use fsdigest_core::{build_single, Cancel, NoProgress, Options};
 //!
 //! let mut tree = build_single(Path::new("some/folder"))?;
-//! let root = tree.compute(&Options::default());
+//! let root = tree.compute(&Options::default(), &NoProgress, &Cancel::new())?;
 //! println!("{}", root.map_or("(none)".to_string(), |d| d.to_string()));
 //! # Ok::<(), fsdigest_core::Error>(())
 //! ```
 
 mod algorithm;
 mod digest;
+mod duplicates;
 mod error;
 mod hash;
 mod node;
+mod progress;
 mod tree;
 mod walk;
 
 pub use algorithm::Algorithm;
 pub use digest::Digest;
+pub use duplicates::DuplicateGroup;
 pub use error::Error;
 pub use node::{CycleKind, Entries, Node, NodeKind, NodeStatus};
+pub use progress::{Cancel, NoProgress, Progress, ProgressUpdate};
 pub use tree::{Mode, Options, Totals, Tree};
 pub use walk::{build_batch, build_single};
 

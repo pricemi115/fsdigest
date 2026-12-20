@@ -12,7 +12,9 @@ mod support;
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use fsdigest_core::{Algorithm, Error, NodeKind, NodeStatus, Options, build_batch, build_single};
+use fsdigest_core::{
+    Algorithm, Cancel, Error, NoProgress, NodeKind, NodeStatus, Options, build_batch, build_single,
+};
 use support::json::{self, Value};
 use support::manifest;
 
@@ -151,7 +153,9 @@ fn run_case(
                 continue;
             }
         };
-        let digest = tree.compute(&Options::new(algorithm));
+        let digest = tree
+            .compute(&Options::new(algorithm), &NoProgress, &Cancel::new())
+            .unwrap();
         let digest_text = digest.as_ref().map(ToString::to_string);
 
         if result.get("v1").and_then(Value::as_str) == Some("os-dependent") {
@@ -217,6 +221,34 @@ fn run_case(
                 .collect();
             if tree.report_csv_legacy() != csv {
                 failures.push(format!("{label}: legacy CSV text differs"));
+            }
+
+            let expected_groups: Vec<(String, Vec<String>)> = match result.get("duplicates") {
+                Some(Value::Array(groups)) => groups
+                    .iter()
+                    .filter_map(|g| {
+                        let digest = digest_field(g.get("digest"))?;
+                        let paths = g
+                            .get("paths")
+                            .and_then(Value::as_array)
+                            .unwrap()
+                            .iter()
+                            .map(|p| p.as_str().unwrap().to_string())
+                            .collect();
+                        Some((digest, paths))
+                    })
+                    .collect(),
+                _ => Vec::new(),
+            };
+            let actual_groups: Vec<(String, Vec<String>)> = tree
+                .duplicates()
+                .into_iter()
+                .map(|g| (g.digest.to_string(), g.paths))
+                .collect();
+            if actual_groups != expected_groups {
+                failures.push(format!(
+                    "{label}: duplicates differ\n  expected {expected_groups:?}\n  actual   {actual_groups:?}"
+                ));
             }
         }
 

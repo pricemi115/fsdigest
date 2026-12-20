@@ -4,4 +4,5 @@ User and developer documentation for fsdigest: the CLI reference, the JSONL outp
 
 ## Contents
 
+- [cli.md](cli.md): the `fsdigest` command line: options, output formats, the JSON lines contract and exit status.
 - [legacy-digest.md](legacy-digest.md): the legacy digest specification, the contract that fsdigest's `legacy` mode reproduces from grumptech-fs-hasher v1.1.2.

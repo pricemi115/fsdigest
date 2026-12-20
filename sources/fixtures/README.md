@@ -9,6 +9,7 @@ The rules these files exercise are in [docs/legacy-digest.md](../../docs/legacy-
 | `trees/` | Folders committed as they are. Git preserves their bytes exactly (`.gitattributes` marks them `-text`). |
 | `test-trees.manifest` | Trees git cannot hold well: empty folders, symlinks, an unreadable file, a file over 1 MiB, a `.DS_Store`. Built into a scratch folder before each run. |
 | `golden/` | One JSON file per case, with the results of grumptech-fs-hasher v1.1.2 for each algorithm. |
+| `cli/` | The command-line tool's `--format jsonl` output for the sample tree (`sample-sha256.jsonl`, and `sample-sha256-dups.jsonl` with `--dups`), with `elapsed_ms` set to 0 and the version to `VERSION`. A contract test compares the real output with them; see [docs/cli.md](../../docs/cli.md). Change them only when the contract changes on purpose. |
 
 ## Golden files
 

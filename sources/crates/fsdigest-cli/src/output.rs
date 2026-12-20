@@ -4,7 +4,7 @@
 
 use std::io::{self, Write};
 
-use fsdigest_core::{Algorithm, Node, NodeKind, Tree};
+use fsdigest_core::{Algorithm, DuplicateGroup, Node, NodeKind, ProgressUpdate, Tree};
 
 use crate::json::Object;
 
@@ -35,13 +35,19 @@ pub fn write_csv_legacy(out: &mut impl Write, tree: &Tree) -> io::Result<()> {
 /// # Arguments
 /// * `out` (`&mut impl Write`): the destination.
 /// * `tree` (`&Tree`): a computed tree.
+/// * `duplicates` (`Option<&[DuplicateGroup]>`): when `Some`, a section after
+///   the listing naming each group, or saying there are none.
 ///
 /// # Returns
 /// `io::Result<()>`: `Ok` when everything was written.
 ///
 /// # Errors
 /// Any error from the destination.
-pub fn write_tree(out: &mut impl Write, tree: &Tree) -> io::Result<()> {
+pub fn write_tree(
+    out: &mut impl Write,
+    tree: &Tree,
+    duplicates: Option<&[DuplicateGroup]>,
+) -> io::Result<()> {
     let width = tree
         .entries()
         .filter_map(|n| n.digest.as_ref().map(|d| d.as_str().len()))
@@ -73,6 +79,24 @@ pub fn write_tree(out: &mut impl Write, tree: &Tree) -> io::Result<()> {
             "{digest:<width$}  {}{label}{slash}{note}",
             "  ".repeat(node.depth as usize)
         )?;
+    }
+    match duplicates {
+        None => {}
+        Some([]) => writeln!(out, "\nDuplicates: none")?,
+        Some(groups) => {
+            writeln!(out, "\nDuplicates:")?;
+            for group in groups {
+                let note = if group.passthrough {
+                    "  (a folder repeating its only child)"
+                } else {
+                    ""
+                };
+                writeln!(out, "{}{note}", group.digest)?;
+                for path in &group.paths {
+                    writeln!(out, "  {path}")?;
+                }
+            }
+        }
     }
     Ok(())
 }
@@ -113,6 +137,8 @@ fn entry_line(node: &Node) -> String {
 /// * `out` (`&mut impl Write`): the destination.
 /// * `tree` (`&Tree`): a computed tree.
 /// * `algorithm` (`Algorithm`): the algorithm used, for the header.
+/// * `duplicates` (`Option<&[DuplicateGroup]>`): the groups to write as
+///   `duplicate` records after the entries, or `None` to write none.
 /// * `elapsed_ms` (`u64`): milliseconds spent, for the summary.
 ///
 /// # Returns
@@ -124,6 +150,7 @@ pub fn write_jsonl(
     out: &mut impl Write,
     tree: &Tree,
     algorithm: Algorithm,
+    duplicates: Option<&[DuplicateGroup]>,
     elapsed_ms: u64,
 ) -> io::Result<()> {
     let mut header = Object::new();
@@ -136,6 +163,15 @@ pub fn write_jsonl(
     writeln!(out, "{}", header.finish())?;
     for node in tree.entries() {
         writeln!(out, "{}", entry_line(node))?;
+    }
+    for group in duplicates.unwrap_or_default() {
+        let mut object = Object::new();
+        object
+            .string("type", "duplicate")
+            .string("digest", group.digest.as_str())
+            .strings("paths", &group.paths)
+            .boolean("passthrough", group.passthrough);
+        writeln!(out, "{}", object.finish())?;
     }
     let totals = tree.totals();
     let mut summary = Object::new();
@@ -153,10 +189,28 @@ pub fn write_jsonl(
     writeln!(out, "{}", summary.finish())
 }
 
+/// Builds the JSON progress record written to standard error.
+///
+/// # Arguments
+/// * `update` (`ProgressUpdate`): the counts to report.
+///
+/// # Returns
+/// `String`: the `progress` record, without a newline.
+pub fn progress_line(update: ProgressUpdate) -> String {
+    let mut object = Object::new();
+    object
+        .string("type", "progress")
+        .number("files_done", update.files_done)
+        .number("files_total", update.files_total)
+        .number("bytes_done", update.bytes_done)
+        .number("bytes_total", update.bytes_total);
+    object.finish()
+}
+
 /// Builds the JSON error record written to standard error.
 ///
 /// # Arguments
-/// * `code` (`&str`): `not_found`, `usage` or `io`.
+/// * `code` (`&str`): `not_found`, `usage`, `io` or `cancelled`.
 /// * `message` (`&str`): a description for people.
 /// * `path` (`Option<&str>`): the path concerned, if any.
 ///
@@ -175,7 +229,7 @@ pub fn error_line(code: &str, message: &str, path: Option<&str>) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use fsdigest_core::{Options, build_single};
+    use fsdigest_core::{Cancel, NoProgress, Options, build_single};
     use std::fs;
 
     /// Builds and computes a small tree: `d/` holding `a.txt` and `b.txt`,
@@ -190,7 +244,8 @@ mod tests {
         fs::write(root.join("a.txt"), "alpha").unwrap();
         fs::write(root.join("b.txt"), "bravo").unwrap();
         let mut tree = build_single(&root).unwrap();
-        tree.compute(&Options::default());
+        tree.compute(&Options::default(), &NoProgress, &Cancel::new())
+            .unwrap();
         (dir, tree)
     }
 
@@ -199,7 +254,7 @@ mod tests {
     fn tree_listing() {
         let (_dir, tree) = sample();
         let mut out = Vec::new();
-        write_tree(&mut out, &tree).unwrap();
+        write_tree(&mut out, &tree, None).unwrap();
         let text = String::from_utf8(out).unwrap();
         let lines: Vec<&str> = text.lines().collect();
         assert_eq!(lines.len(), 4);
@@ -215,7 +270,7 @@ mod tests {
     fn jsonl_records() {
         let (_dir, tree) = sample();
         let mut out = Vec::new();
-        write_jsonl(&mut out, &tree, Algorithm::Sha256, 7).unwrap();
+        write_jsonl(&mut out, &tree, Algorithm::Sha256, None, 7).unwrap();
         let text = String::from_utf8(out).unwrap();
         let lines: Vec<&str> = text.lines().collect();
         assert_eq!(lines.len(), 6);

@@ -109,6 +109,40 @@ impl Object {
         self
     }
 
+    /// Adds a true or false field.
+    ///
+    /// # Arguments
+    /// * `key` (`&str`): the field name.
+    /// * `value` (`bool`): the value.
+    ///
+    /// # Returns
+    /// `&mut Object`: this object, for chaining.
+    pub fn boolean(&mut self, key: &str, value: bool) -> &mut Object {
+        self.key(key).push_str(if value { "true" } else { "false" });
+        self
+    }
+
+    /// Adds a field that is an array of strings.
+    ///
+    /// # Arguments
+    /// * `key` (`&str`): the field name.
+    /// * `values` (`&[String]`): the items, in order.
+    ///
+    /// # Returns
+    /// `&mut Object`: this object, for chaining.
+    pub fn strings(&mut self, key: &str, values: &[String]) -> &mut Object {
+        let text = self.key(key);
+        text.push('[');
+        for (index, value) in values.iter().enumerate() {
+            if index > 0 {
+                text.push(',');
+            }
+            push_string(text, value);
+        }
+        text.push(']');
+        self
+    }
+
     /// Closes the object.
     ///
     /// # Returns
@@ -165,5 +199,20 @@ mod tests {
             r#"{"type":"entry","depth":3,"digest":null,"path":"a\"b"}"#
         );
         assert_eq!(Object::new().finish(), "{}");
+    }
+
+    /// Booleans and string arrays, including an empty array and escaped items.
+    #[test]
+    fn booleans_and_string_arrays() {
+        let mut object = Object::new();
+        object
+            .boolean("a", true)
+            .boolean("b", false)
+            .strings("c", &["x".to_string(), "y\"z".to_string()])
+            .strings("d", &[]);
+        assert_eq!(
+            object.finish(),
+            r#"{"a":true,"b":false,"c":["x","y\"z"],"d":[]}"#
+        );
     }
 }

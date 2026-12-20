@@ -345,6 +345,7 @@ pub(crate) fn join_display(parent: &Path, name: &OsStr) -> PathBuf {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::progress::{Cancel, NoProgress};
     use crate::tree::Options;
     use std::fs;
 
@@ -457,7 +458,11 @@ mod tests {
             relative_paths(&tree),
             ["empty", "empty/.keep", "nothing", ".hidden"]
         );
-        assert!(tree.compute(&Options::default()).is_some());
+        assert!(
+            tree.compute(&Options::default(), &NoProgress, &Cancel::new())
+                .unwrap()
+                .is_some()
+        );
         let nothing = tree
             .root()
             .children
@@ -547,7 +552,8 @@ mod tests {
             write_files(dir.path(), &[("ok.txt", "ok")]);
             symlink("missing.txt", dir.path().join("old")).unwrap();
             let mut tree = build_single(dir.path()).unwrap();
-            tree.compute(&Options::default());
+            tree.compute(&Options::default(), &NoProgress, &Cancel::new())
+                .unwrap();
             let old = tree
                 .root()
                 .children
@@ -611,7 +617,14 @@ mod tests {
             fs::remove_file(dir.path().join("a/b/up")).unwrap();
             let mut without = build_single(dir.path()).unwrap();
             let options = Options::default();
-            assert_eq!(with_link.compute(&options), without.compute(&options));
+            assert_eq!(
+                with_link
+                    .compute(&options, &NoProgress, &Cancel::new())
+                    .unwrap(),
+                without
+                    .compute(&options, &NoProgress, &Cancel::new())
+                    .unwrap()
+            );
         }
 
         /// Two links to one folder are two copies, not a loop.
@@ -654,7 +667,8 @@ mod tests {
                 return;
             }
             let mut tree = build_single(dir.path()).unwrap();
-            tree.compute(&Options::default());
+            tree.compute(&Options::default(), &NoProgress, &Cancel::new())
+                .unwrap();
             let node = tree
                 .root()
                 .children

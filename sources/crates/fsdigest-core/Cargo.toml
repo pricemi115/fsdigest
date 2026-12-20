@@ -11,6 +11,7 @@ publish.workspace = true
 [dependencies]
 digest = { version = "0.11.3", features = ["alloc"] }
 md-5 = "0.11.0"
+rayon = "1.12.0"
 sha1 = "0.11.0"
 sha2 = "0.11.3"
 

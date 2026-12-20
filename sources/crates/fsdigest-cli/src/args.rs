@@ -28,6 +28,10 @@ pub struct Run {
     pub format: Format,
     /// One path hashes as itself; two or more hash as a batch.
     pub paths: Vec<PathBuf>,
+    /// Whether to write progress records to standard error.
+    pub progress: bool,
+    /// Whether to list nodes that share a digest.
+    pub dups: bool,
 }
 
 /// What the command line asks for.
@@ -62,11 +66,13 @@ change a digest (the grumptech-fs-hasher v1 rule).
 Options:
   --alg <name>      md5, sha1, sha224, sha256 (default), sha384 or sha512
   --format <name>   tree (default), jsonl or csv-legacy
+  --dups            also list files and folders that share a digest
+  --progress        write progress records (JSON lines) to standard error
   --version, -V     print the version and exit
   --help, -h        print this help and exit
 
 Exit status: 0 success; 1 done, but some files could not be read or a link
-loop was skipped; 2 usage or fatal error.
+loop was skipped; 2 usage or fatal error; 130 cancelled with Ctrl+C.
 ";
 
 /// Parses the arguments after the program name.
@@ -88,6 +94,8 @@ pub fn parse(args: impl IntoIterator<Item = OsString>) -> Result<Command, UsageE
     let mut format = Format::default();
     let mut paths: Vec<PathBuf> = Vec::new();
     let mut options_done = false;
+    let mut progress = false;
+    let mut dups = false;
     let mut args = args.into_iter();
     while let Some(arg) = args.next() {
         let fail = |message: String, format: Format| UsageError { message, format };
@@ -114,6 +122,16 @@ pub fn parse(args: impl IntoIterator<Item = OsString>) -> Result<Command, UsageE
                 } else {
                     Command::Version
                 });
+            }
+            "--progress" | "--dups" => {
+                if inline.is_some() {
+                    return Err(fail(format!("{name} takes no value"), format));
+                }
+                if name == "--progress" {
+                    progress = true;
+                } else {
+                    dups = true;
+                }
             }
             "--alg" | "--format" => {
                 let value = match inline {
@@ -154,10 +172,20 @@ pub fn parse(args: impl IntoIterator<Item = OsString>) -> Result<Command, UsageE
             format,
         });
     }
+    if dups && format == Format::CsvLegacy {
+        return Err(UsageError {
+            message:
+                "--dups cannot be combined with --format csv-legacy, which is v1's exact report"
+                    .to_string(),
+            format,
+        });
+    }
     Ok(Command::Run(Run {
         algorithm,
         format,
         paths,
+        progress,
+        dups,
     }))
 }
 
@@ -176,6 +204,42 @@ mod tests {
         parse(args.iter().map(OsString::from))
     }
 
+    /// `--progress` and `--dups` are switches that take no value.
+    #[test]
+    fn switches() {
+        let Command::Run(run) = p(&["--dups", "--progress", "x"]).unwrap() else {
+            panic!("not a run")
+        };
+        assert!(run.dups && run.progress);
+        assert!(
+            p(&["--progress=1", "x"])
+                .unwrap_err()
+                .message
+                .contains("takes no value")
+        );
+        assert!(
+            p(&["--dups=yes", "x"])
+                .unwrap_err()
+                .message
+                .contains("takes no value")
+        );
+    }
+
+    /// Duplicates cannot be added to v1's exact report, in either option order.
+    #[test]
+    fn dups_conflict_with_csv_legacy() {
+        let orders: [&[&str]; 2] = [
+            &["--dups", "--format", "csv-legacy", "x"],
+            &["--format=csv-legacy", "--dups", "x"],
+        ];
+        for args in orders {
+            let error = p(args).unwrap_err();
+            assert!(error.message.contains("csv-legacy"), "{}", error.message);
+            assert_eq!(error.format, Format::CsvLegacy);
+        }
+        assert!(p(&["--dups", "--format", "jsonl", "x"]).is_ok());
+    }
+
     /// A bare path uses the defaults.
     #[test]
     fn defaults() {
@@ -183,6 +247,7 @@ mod tests {
             panic!("not a run")
         };
         assert_eq!(run.algorithm, Algorithm::Sha256);
+        assert!(!run.progress && !run.dups);
         assert_eq!(run.format, Format::Tree);
         assert_eq!(run.paths, [PathBuf::from("x")]);
     }
@@ -250,10 +315,10 @@ mod tests {
                 .contains("unknown format")
         );
         assert!(
-            p(&["--progress", "x"])
+            p(&["--verbose", "x"])
                 .unwrap_err()
                 .message
-                .contains("unknown option '--progress'")
+                .contains("unknown option '--verbose'")
         );
         assert!(
             p(&["-q", "x"])

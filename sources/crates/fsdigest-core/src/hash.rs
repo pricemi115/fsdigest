@@ -4,6 +4,7 @@
 
 use std::fs::File;
 use std::io::{self, ErrorKind, Read};
+use std::ops::ControlFlow;
 use std::path::Path;
 
 use crate::algorithm::Algorithm;
@@ -24,10 +25,14 @@ pub(crate) const BUFFER_SIZE: usize = 256 * 1024;
 /// * `path` (`&Path`): the file to read.
 /// * `algorithm` (`Algorithm`): the algorithm to hash with.
 /// * `buffer` (`&mut [u8]`): scratch space for reads; any non-empty slice works.
+/// * `after_read` (`impl FnMut(usize) -> ControlFlow<()>`): called after every
+///   read with the number of bytes just read. Returning `Break` stops the
+///   hash; progress reporting and cancellation both live in this one hook.
 ///
 /// # Returns
-/// `io::Result<Digest>`: the digest of the file's whole content, which for an
-/// empty file is the hash of no bytes.
+/// `io::Result<Option<Digest>>`: `Some` with the digest of the file's whole
+/// content (for an empty file, the hash of no bytes), or `None` if
+/// `after_read` stopped it.
 ///
 /// # Errors
 /// Any error from opening or reading the file. Interrupted reads are retried.
@@ -35,7 +40,8 @@ pub(crate) fn hash_file(
     path: &Path,
     algorithm: Algorithm,
     buffer: &mut [u8],
-) -> io::Result<Digest> {
+    mut after_read: impl FnMut(usize) -> ControlFlow<()>,
+) -> io::Result<Option<Digest>> {
     let mut file = File::open(path)?;
     let mut hasher = algorithm.hasher();
     loop {
@@ -46,8 +52,11 @@ pub(crate) fn hash_file(
             Err(error) => return Err(error),
         };
         hasher.update(&buffer[..count]);
+        if after_read(count).is_break() {
+            return Ok(None);
+        }
     }
-    Ok(Digest::from_bytes(&hasher.finalize()))
+    Ok(Some(Digest::from_bytes(&hasher.finalize())))
 }
 
 #[cfg(test)]
@@ -72,6 +81,20 @@ mod tests {
         Digest::from_bytes(&hasher.finalize())
     }
 
+    /// Hashes a file to the end.
+    ///
+    /// # Arguments
+    /// * `path` (`&Path`): the file.
+    /// * `algorithm` (`Algorithm`): the algorithm.
+    /// * `buffer` (`&mut [u8]`): scratch space.
+    ///
+    /// # Returns
+    /// `io::Result<Digest>`: the digest.
+    fn hash_whole(path: &Path, algorithm: Algorithm, buffer: &mut [u8]) -> io::Result<Digest> {
+        hash_file(path, algorithm, buffer, |_| ControlFlow::Continue(()))
+            .map(|digest| digest.expect("nothing asked to stop"))
+    }
+
     /// An empty file hashes as the empty string.
     #[test]
     fn empty_file() {
@@ -79,7 +102,7 @@ mod tests {
         let path = dir.path().join("empty");
         fs::write(&path, b"").unwrap();
         let mut buffer = vec![0u8; BUFFER_SIZE];
-        let digest = hash_file(&path, Algorithm::Sha256, &mut buffer).unwrap();
+        let digest = hash_whole(&path, Algorithm::Sha256, &mut buffer).unwrap();
         assert_eq!(digest.as_str(), EMPTY_SHA256);
     }
 
@@ -96,12 +119,12 @@ mod tests {
         for algorithm in Algorithm::ALL {
             let mut buffer = vec![0u8; BUFFER_SIZE];
             assert_eq!(
-                hash_file(&path, algorithm, &mut buffer).unwrap(),
+                hash_whole(&path, algorithm, &mut buffer).unwrap(),
                 whole(algorithm, &bytes)
             );
             let mut small = [0u8; 7];
             assert_eq!(
-                hash_file(&path, algorithm, &mut small).unwrap(),
+                hash_whole(&path, algorithm, &mut small).unwrap(),
                 whole(algorithm, &bytes)
             );
         }
@@ -112,7 +135,32 @@ mod tests {
     fn missing_file_is_an_error() {
         let dir = tempfile::tempdir().unwrap();
         let mut buffer = vec![0u8; 16];
-        let error = hash_file(&dir.path().join("nope"), Algorithm::Md5, &mut buffer).unwrap_err();
+        let error = hash_whole(&dir.path().join("nope"), Algorithm::Md5, &mut buffer).unwrap_err();
         assert_eq!(error.kind(), ErrorKind::NotFound);
+    }
+
+    /// The hook sees every read, and breaking out stops the hash with no digest.
+    #[test]
+    fn hook_counts_reads_and_can_stop() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("f");
+        fs::write(&path, vec![1u8; 100]).unwrap();
+        let mut buffer = [0u8; 30];
+        let mut seen = Vec::new();
+        let digest = hash_file(&path, Algorithm::Md5, &mut buffer, |n| {
+            seen.push(n);
+            ControlFlow::Continue(())
+        })
+        .unwrap();
+        assert!(digest.is_some());
+        assert_eq!(seen, [30, 30, 30, 10]);
+
+        let mut reads = 0;
+        let stopped = hash_file(&path, Algorithm::Md5, &mut buffer, |_| {
+            reads += 1;
+            ControlFlow::Break(())
+        })
+        .unwrap();
+        assert_eq!((stopped, reads), (None, 1));
     }
 }
