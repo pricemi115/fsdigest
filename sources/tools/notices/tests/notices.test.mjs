@@ -30,6 +30,8 @@ test('chooseLicenseFile prefers MIT for a dual license', () => {
 
 test('chooseLicenseFile takes the license file of a single-license crate, or null', () => {
     assert.equal(chooseLicenseFile(['LICENSE', 'src'], 'Zlib'), 'LICENSE');
+    assert.equal(chooseLicenseFile(['LICENSE', 'src'], 'MIT'), 'LICENSE');
+    assert.equal(chooseLicenseFile(['LICENSE-APACHE', 'LICENSE-MIT'], 'MIT'), 'LICENSE-MIT');
     assert.equal(chooseLicenseFile(['LICENSE-APACHE'], 'Apache-2.0'), 'LICENSE-APACHE');
     assert.equal(chooseLicenseFile(['README.md'], 'Zlib'), null);
     assert.equal(chooseLicenseFile(['LICENSE-APACHE'], 'MIT OR Apache-2.0'), null);

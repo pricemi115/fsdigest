@@ -6,7 +6,7 @@
 
 [workspace]
 resolver = "3"
-members = ["crates/fsdigest-core", "crates/fsdigest-cli"]
+members = ["crates/fsdigest-core", "crates/fsdigest-cli", "crates/fsdigest-node"]
 
 [workspace.package]
 version = "0.1.0"

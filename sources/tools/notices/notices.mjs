@@ -9,7 +9,8 @@
  *   node notices.mjs --check   change nothing; exit 1 if the file is out of date
  *
  * The crates come from `cargo tree` over every target platform, so crates used
- * only on Windows are covered too. Each crate's license file is read from the
+ * only on Windows are covered too. Procedural-macro crates run at build time
+ * and are not linked into anything, so they are left out. Each crate's license file is read from the
  * local Cargo cache, so build once first. Only crates that end up in the
  * shipped programs are listed; test-only crates are left out.
  */
@@ -23,6 +24,15 @@ import { chooseLicenseFile, parseTree, render } from './lib/notices.mjs';
 const here = dirname(fileURLToPath(import.meta.url));
 const sources = resolve(here, '..', '..');
 const output = resolve(sources, '..', 'THIRD-PARTY-NOTICES');
+
+/**
+ * License texts for crates that declare a license but ship no file for it.
+ * Each value is a file in `licenses/`; see its README for where it came from.
+ */
+const FALLBACKS = {
+    napi: 'napi-rs.txt',
+    'napi-sys': 'napi-rs.txt',
+};
 
 /**
  * Runs a Cargo command in the workspace and returns its output.
@@ -45,7 +55,7 @@ function cargo(args) {
  */
 function build() {
     const crates = parseTree(
-        cargo(['tree', '--workspace', '-e', 'normal', '--target', 'all', '--prefix', 'none', '--format', '{p}|{l}']),
+        cargo(['tree', '--workspace', '-e', 'normal,no-proc-macro', '--target', 'all', '--prefix', 'none', '--format', '{p}|{l}']),
     );
     const metadata = JSON.parse(cargo(['metadata', '--format-version', '1', '--locked']));
     const folders = new Map(
@@ -57,8 +67,14 @@ function build() {
             throw new Error(`no source folder for ${crate.name} ${crate.version}; run cargo build first`);
         }
         const file = chooseLicenseFile(readdirSync(folder), crate.license);
-        if (!file) throw new Error(`no license file in ${folder}`);
-        return { ...crate, file, text: readFileSync(join(folder, file), 'utf8') };
+        if (file) return { ...crate, file, text: readFileSync(join(folder, file), 'utf8') };
+        const fallback = FALLBACKS[crate.name];
+        if (!fallback || crate.license !== 'MIT') throw new Error(`no license file in ${folder}`);
+        return {
+            ...crate,
+            file: `tools/notices/licenses/${fallback}`,
+            text: readFileSync(join(here, 'licenses', fallback), 'utf8'),
+        };
     });
     return render(entries);
 }

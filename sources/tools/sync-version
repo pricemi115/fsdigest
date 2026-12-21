@@ -2,8 +2,9 @@
 # SPDX-License-Identifier: MIT OR Apache-2.0
 #
 # Keeps every manifest's version equal to the single source of truth, the
-# VERSION file at the repository root, and keeps each crate's copies of the
-# license and notice files identical to the ones at the repository root.
+# VERSION file at the repository root, and keeps each crate's and the npm
+# package's copies of the license and notice files identical to the ones at
+# the repository root.
 #
 # Usage:
 #   sync-version           rewrite each manifest to match VERSION and copy the
@@ -80,6 +81,27 @@ write_cargo_version() {
     rm -f "$tmp"
 }
 
+# Prints the version recorded in the npm package manifest.
+# Arguments: none.
+# Returns: prints the top-level `version` value of the package, or nothing if
+#   there is no package manifest.
+current_npm_version() {
+    file="$root/sources/bindings/node/package.json"
+    [ -f "$file" ] || return 0
+    sed -n 's/^  "version": "\([^"]*\)",$/\1/p' "$file" | head -n 1
+}
+
+# Rewrites the top-level version in the npm package manifest.
+# Arguments: $1 (string) the new version.
+# Returns: nothing; edits sources/bindings/node/package.json in place.
+write_npm_version() {
+    file="$root/sources/bindings/node/package.json"
+    tmp=$(mktemp)
+    sed 's/^  "version": "[^"]*",$/  "version": "'"$1"'",/' "$file" > "$tmp"
+    cat "$tmp" > "$file"
+    rm -f "$tmp"
+}
+
 # Prints the version the workspace manifest asks of the fsdigest-core
 # dependency.
 # Arguments: none.
@@ -115,22 +137,27 @@ write_dep_version() {
 #   folder; in check mode only reports. Sets status=1 in check mode if any
 #   copy differs or is missing.
 sync_license_copies() {
-    for crate in "$root"/sources/crates/*/; do
-        [ -f "${crate}Cargo.toml" ] || continue
-        name=$(basename "$crate")
-        for file in LICENSE-MIT LICENSE-APACHE NOTICE; do
+    for crate in "$root"/sources/crates/*/ "$root/sources/bindings/node/"; do
+        [ -f "${crate}Cargo.toml" ] || [ -f "${crate}package.json" ] || continue
+        name=${crate#"$root"/sources/}
+        name=${name%/}
+        wanted="LICENSE-MIT LICENSE-APACHE NOTICE"
+        if [ -f "${crate}package.json" ]; then
+            wanted="$wanted THIRD-PARTY-NOTICES"
+        fi
+        for file in $wanted; do
             if [ ! -f "$root/$file" ]; then
                 echo "sync-version: $root/$file not found" >&2
                 exit 2
             fi
             if cmp -s "$root/$file" "${crate}$file"; then
-                echo "sources/crates/$name/$file: ok"
+                echo "sources/$name/$file: ok"
             elif [ "$mode" = check ]; then
-                echo "sources/crates/$name/$file: differs from $file" >&2
+                echo "sources/$name/$file: differs from $file" >&2
                 status=1
             else
                 cp "$root/$file" "${crate}$file"
-                echo "sources/crates/$name/$file: updated"
+                echo "sources/$name/$file: updated"
             fi
         done
     done
@@ -162,6 +189,22 @@ elif [ "$mode" = check ]; then
 else
     write_dep_version "$version"
     echo "sources/Cargo.toml fsdigest-core dependency: updated to $version"
+fi
+
+npm_found=$(current_npm_version)
+if [ -f "$root/sources/bindings/node/package.json" ]; then
+    if [ -z "$npm_found" ]; then
+        echo "sources/bindings/node/package.json: no top-level \"version\" line found" >&2
+        status=1
+    elif [ "$npm_found" = "$version" ]; then
+        echo "sources/bindings/node/package.json: $version (ok)"
+    elif [ "$mode" = check ]; then
+        echo "sources/bindings/node/package.json: has '$npm_found', VERSION is $version" >&2
+        status=1
+    else
+        write_npm_version "$version"
+        echo "sources/bindings/node/package.json: updated to $version"
+    fi
 fi
 
 sync_license_copies
