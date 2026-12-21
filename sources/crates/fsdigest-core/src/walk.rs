@@ -172,9 +172,12 @@ pub fn build_single(path: impl AsRef<Path>, options: &Options) -> Result<Tree, E
 /// `Result<Tree, Error>`: the tree, with no digests computed yet.
 ///
 /// # Errors
-/// `Error::NoSources` if no non-empty path is given; otherwise the first
-/// failing element's `NotFound` or `NotReadable` error, or `Error::TooLarge`
-/// if the elements together have more nodes than `options.max_nodes`.
+/// `Error::NoSources` if no non-empty path is given. If one element cannot be
+/// used, its `NotFound` or `NotReadable` error; if several cannot,
+/// `Error::Roots` with one cause for each, and nothing is hashed. A folder
+/// that opens but fails partway through the build is found later, and only
+/// the first such failure is reported. `Error::TooLarge` if the elements
+/// together have more nodes than `options.max_nodes`.
 pub fn build_batch(paths: &[PathBuf], options: &Options) -> Result<Tree, Error> {
     let elements: Vec<&PathBuf> = paths.iter().filter(|p| !p.as_os_str().is_empty()).collect();
     if elements.is_empty() {
@@ -186,8 +189,14 @@ pub fn build_batch(paths: &[PathBuf], options: &Options) -> Result<Tree, Error> 
         .collect::<Vec<_>>()
         .join(",");
     let mut root = Node::new(NodeKind::Batch, PathBuf::from(joined), 0);
-    for path in &elements {
-        check_exists(path)?;
+    let mut unusable: Vec<Error> = elements
+        .iter()
+        .filter_map(|path| check_root(path).err())
+        .collect();
+    match unusable.len() {
+        0 => {}
+        1 => return Err(unusable.remove(0)),
+        _ => return Err(Error::Roots(unusable)),
     }
     let mut walk = Walk::new(options);
     for path in elements {
@@ -220,6 +229,35 @@ fn check_exists(path: &Path) -> Result<(), Error> {
             path: path.to_path_buf(),
             reason: reason(&error),
         }),
+    }
+}
+
+/// Checks that a root can be used, without building anything below it.
+///
+/// A file must open, a link must lead somewhere, and a folder must be
+/// listable, the same tests `root_node` applies while it builds.
+///
+/// # Arguments
+/// * `path` (`&Path`): the root path.
+///
+/// # Returns
+/// `Result<(), Error>`: `Ok` if the root can be used.
+///
+/// # Errors
+/// `Error::NotFound` if it does not exist; `Error::NotReadable` if it exists
+/// but v1 would have skipped it.
+fn check_root(path: &Path) -> Result<(), Error> {
+    check_exists(path)?;
+    let unusable = |reason: String| Error::NotReadable {
+        path: path.to_path_buf(),
+        reason,
+    };
+    match probe(path) {
+        Probe::File(_) => Ok(()),
+        Probe::Dir(_) => fs::read_dir(path)
+            .map(|_| ())
+            .map_err(|error| unusable(reason(&error))),
+        Probe::Excluded(_, status) => Err(unusable(status.reason().unwrap_or_default())),
     }
 }
 
@@ -682,6 +720,90 @@ mod tests {
         let tree =
             build_batch(&[PathBuf::new(), dir.path().join("f")], &Options::default()).unwrap();
         assert_eq!(tree.root().children.len(), 1);
+    }
+
+    /// Every unusable root is reported at once, in the order given, and the
+    /// usable roots are not built.
+    #[test]
+    fn batch_reports_every_unusable_root() {
+        let dir = tempfile::tempdir().unwrap();
+        let good = dir.path().join("good");
+        fs::create_dir(&good).unwrap();
+        let first = dir.path().join("gone-1");
+        let second = dir.path().join("gone-2");
+        let error = build_batch(
+            &[good.clone(), first.clone(), good, second.clone()],
+            &Options::default(),
+        )
+        .unwrap_err();
+        assert_eq!(
+            error,
+            Error::Roots(vec![Error::NotFound(first), Error::NotFound(second)])
+        );
+    }
+
+    /// A single bad root among several is returned as itself, not wrapped.
+    #[test]
+    fn batch_with_one_bad_root_reports_just_that_one() {
+        let dir = tempfile::tempdir().unwrap();
+        let gone = dir.path().join("gone");
+        let error = build_batch(
+            &[dir.path().to_path_buf(), gone.clone()],
+            &Options::default(),
+        )
+        .unwrap_err();
+        assert_eq!(error, Error::NotFound(gone));
+    }
+
+    /// A dangling link counts as an unusable root, with the same cause it has
+    /// on its own, and sits beside a missing one.
+    #[cfg(unix)]
+    #[test]
+    fn batch_reports_a_dangling_link_with_a_missing_root() {
+        let dir = tempfile::tempdir().unwrap();
+        let dangling = dir.path().join("dangling");
+        std::os::unix::fs::symlink(dir.path().join("nowhere"), &dangling).unwrap();
+        let gone = dir.path().join("gone");
+        let error =
+            build_batch(&[gone.clone(), dangling.clone()], &Options::default()).unwrap_err();
+        assert_eq!(
+            error,
+            Error::Roots(vec![
+                Error::NotFound(gone),
+                Error::NotReadable {
+                    path: dangling,
+                    reason: "broken link".to_string(),
+                },
+            ])
+        );
+    }
+
+    /// A folder that cannot be listed is caught with the other bad roots.
+    #[cfg(unix)]
+    #[test]
+    fn batch_reports_an_unlistable_folder() {
+        use std::os::unix::fs::PermissionsExt;
+        let dir = tempfile::tempdir().unwrap();
+        let locked = dir.path().join("locked");
+        fs::create_dir(&locked).unwrap();
+        fs::set_permissions(&locked, fs::Permissions::from_mode(0o000)).unwrap();
+        if fs::read_dir(&locked).is_ok() {
+            fs::set_permissions(&locked, fs::Permissions::from_mode(0o755)).unwrap();
+            return;
+        }
+        let gone = dir.path().join("gone");
+        let result = build_batch(&[locked.clone(), gone.clone()], &Options::default());
+        fs::set_permissions(&locked, fs::Permissions::from_mode(0o755)).unwrap();
+        assert_eq!(
+            result.unwrap_err(),
+            Error::Roots(vec![
+                Error::NotReadable {
+                    path: locked,
+                    reason: "permission denied".to_string(),
+                },
+                Error::NotFound(gone),
+            ])
+        );
     }
 
     /// A missing element stops the batch with `NotFound`.

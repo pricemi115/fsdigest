@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- A batch with several unusable roots (missing, links to nowhere, folders that
+  cannot be listed) now reports all of them before hashing anything, instead of
+  only the first: `fsdigest-core` returns the new `Error::Roots` (with
+  `Error::causes`), the command-line tool writes one error line for each, and
+  the Node add-on lists them all in one message. A batch with one bad root
+  reports that root's own error, as before. `Error::Roots` and
+  `Error::causes` are new in the `fsdigest-core` API.
+
 ### Added
 
 - `fsdigest-node` and the npm package `fsdigest` (`sources/bindings/node`): a

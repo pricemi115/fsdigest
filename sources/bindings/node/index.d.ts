@@ -22,7 +22,9 @@ export declare const __napiBindingTarget: 'native' | 'wasm32-wasi' | 'wasm32-was
  *   `AbortError`; a call that has started cannot be stopped.
  * @returns A promise for the digest, the entries and the totals. A failure
  *   inside the engine rejects with an error whose message starts with a code
- *   and a colon: `not_found`, `io`, `usage`, `too_large` or `internal`.
+ *   and a colon: `not_found`, `io`, `usage`, `too_large` or `internal`. When
+ *   several roots of a batch are unusable, the code is the first one's and
+ *   the message lists them all.
  *   Arguments of the wrong type throw before a promise exists.
  */
 export declare function hash(paths: string | Array<string>, options?: HashOptions | undefined | null, signal?: AbortSignal | undefined | null): Promise<HashResult>

@@ -141,6 +141,31 @@ fn missing_path_is_a_fatal_error() {
     );
 }
 
+/// A batch with several unusable roots writes one error record for each, in
+/// the order given, then exits 2 without writing anything to stdout.
+#[test]
+fn every_bad_root_of_a_batch_is_reported() {
+    let sample = sample();
+    let output = fsdigest(&[
+        "--format",
+        "jsonl",
+        "--",
+        "/definitely/not/here-1",
+        sample.to_str().unwrap(),
+        "/definitely/not/here-2",
+    ]);
+    assert_eq!(output.status.code(), Some(2));
+    assert!(output.stdout.is_empty());
+    let errors = String::from_utf8(output.stderr).unwrap();
+    let lines: Vec<&str> = errors.lines().collect();
+    assert_eq!(lines.len(), 2, "{errors}");
+    assert!(lines[0].contains(r#""code":"not_found""#) && lines[0].contains("here-1"));
+    assert!(lines[1].contains(r#""code":"not_found""#) && lines[1].contains("here-2"));
+    let plain = fsdigest(&["/definitely/not/here-1", "/definitely/not/here-2"]);
+    let text = String::from_utf8(plain.stderr).unwrap();
+    assert_eq!(text.lines().count(), 2, "{text}");
+}
+
 /// An empty path is not found, and a link to nothing is a readable-path error
 /// with the `io` code, not `not_found`.
 #[cfg(unix)]

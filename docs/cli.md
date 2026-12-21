@@ -64,13 +64,13 @@ With `--progress`, standard error carries lines like:
 
 At most about four a second, the first as soon as hashing starts and the last when it finishes. `files_total` and `bytes_total` count the readable files found before hashing began. `files_done` counts every file finished, readable or not, so it ends equal to `files_total` unless the run is cancelled; `bytes_done` counts bytes actually read, so it ends short of or past `bytes_total` if a file failed or changed size. The numbers never go backwards. Read standard error while the tool runs: a reader that never drains it will stall hashing once the pipe fills.
 
-A fatal error is one line:
+Each fatal error is one line; a batch with several unusable roots writes one per root:
 
 ```json
 {"type":"error","code":"not_found","message":"…","path":"…"}
 ```
 
-`code` is `not_found` (a root does not exist), `io` (a root exists but cannot be used), `usage` (a bad command line), `too_large` (more files and folders than `--max-nodes`) or `cancelled`. `path` is `null` when no path applies. With `--format` other than `jsonl`, errors are plain text: `fsdigest: <message>`.
+`code` is `not_found` (a root does not exist), `io` (a root exists but cannot be used), `usage` (a bad command line), `too_large` (more files and folders than `--max-nodes`) or `cancelled`. `path` is `null` when no path applies. If several roots of a batch cannot be used, the tool writes one error line for each, in the order given, and hashes nothing, because a digest of only some of the roots would be a different digest; read every line on standard error, not just the first. A folder that opens but fails partway through the build is found later, and only the first such failure is reported. With `--format` other than `jsonl`, errors are plain text: `fsdigest: <message>`.
 
 ## Exit status
 
