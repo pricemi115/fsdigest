@@ -61,6 +61,13 @@ pwsh sources/tools/test-powershell.ps1
 
 To change a tool's version, edit `requirements.psd1` and rerun the setup script.
 
+The Pester suites run the module against a real engine, so build one first. They use the newest build under `sources/target`, or the file named by `FSDIGEST_TEST_CLI`:
+
+```bash
+cargo build --manifest-path sources/Cargo.toml -p fsdigest
+pwsh sources/tools/test-powershell.ps1
+```
+
 See `sources/fixtures/README.md` for the fixtures and how to regenerate the goldens.
 
 ## Coding standards

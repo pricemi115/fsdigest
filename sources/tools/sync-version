@@ -1,10 +1,10 @@
 #!/bin/sh
 # SPDX-License-Identifier: MIT OR Apache-2.0
 #
-# Keeps every manifest's version equal to the single source of truth, the
-# VERSION file at the repository root, and keeps each crate's and the npm
-# package's copies of the license and notice files identical to the ones at
-# the repository root.
+# Keeps every manifest's version (Cargo workspace, npm package and PowerShell
+# module) equal to the single source of truth, the VERSION file at the
+# repository root, and keeps each crate's and the npm package's copies of the
+# license and notice files identical to the ones at the repository root.
 #
 # Usage:
 #   sync-version           rewrite each manifest to match VERSION and copy the
@@ -98,6 +98,27 @@ write_npm_version() {
     file="$root/sources/bindings/node/package.json"
     tmp=$(mktemp)
     sed 's/^  "version": "[^"]*",$/  "version": "'"$1"'",/' "$file" > "$tmp"
+    cat "$tmp" > "$file"
+    rm -f "$tmp"
+}
+
+# Prints the version recorded in the PowerShell module manifest.
+# Arguments: none.
+# Returns: prints the value of `ModuleVersion`, or nothing if there is no
+#   module manifest or it has no such line.
+current_psd1_version() {
+    file="$root/sources/powershell/FsDigest/FsDigest.psd1"
+    [ -f "$file" ] || return 0
+    sed -n "s/^ *ModuleVersion *= *'\([^']*\)'.*$/\1/p" "$file" | head -n 1
+}
+
+# Rewrites ModuleVersion in the PowerShell module manifest.
+# Arguments: $1 (string) the new version.
+# Returns: nothing; edits sources/powershell/FsDigest/FsDigest.psd1 in place.
+write_psd1_version() {
+    file="$root/sources/powershell/FsDigest/FsDigest.psd1"
+    tmp=$(mktemp)
+    sed "s/^\( *ModuleVersion *= *\)'[^']*'/\1'$1'/" "$file" > "$tmp"
     cat "$tmp" > "$file"
     rm -f "$tmp"
 }
@@ -204,6 +225,23 @@ if [ -f "$root/sources/bindings/node/package.json" ]; then
     else
         write_npm_version "$version"
         echo "sources/bindings/node/package.json: updated to $version"
+    fi
+fi
+
+psd1_file="$root/sources/powershell/FsDigest/FsDigest.psd1"
+if [ -f "$psd1_file" ]; then
+    found=$(current_psd1_version)
+    if [ -z "$found" ]; then
+        echo "sources/powershell/FsDigest/FsDigest.psd1: no ModuleVersion line found" >&2
+        status=1
+    elif [ "$found" = "$version" ]; then
+        echo "sources/powershell/FsDigest/FsDigest.psd1: $version (ok)"
+    elif [ "$mode" = check ]; then
+        echo "sources/powershell/FsDigest/FsDigest.psd1: has '$found', VERSION is $version" >&2
+        status=1
+    else
+        write_psd1_version "$version"
+        echo "sources/powershell/FsDigest/FsDigest.psd1: updated to $version"
     fi
 fi
 

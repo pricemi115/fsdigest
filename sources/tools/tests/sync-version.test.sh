@@ -59,6 +59,9 @@ EOF
     for file in LICENSE-MIT LICENSE-APACHE NOTICE THIRD-PARTY-NOTICES; do
         cp "$work/tree/$file" "$work/tree/sources/bindings/node/$file"
     done
+    mkdir -p "$work/tree/sources/powershell/FsDigest"
+    printf "@{\n    RootModule        = 'Demo.psm1'\n    ModuleVersion     = '%s'\n    PowerShellVersion = '5.1'\n}\n" "$2" \
+        > "$work/tree/sources/powershell/FsDigest/FsDigest.psd1"
     FSDIGEST_ROOT="$work/tree"
     export FSDIGEST_ROOT
 }
@@ -163,6 +166,25 @@ report "check fails when the npm package's notices differ" $?
 "$tool" > /dev/null 2>&1
 cmp -s "$work/tree/THIRD-PARTY-NOTICES" "$work/tree/sources/bindings/node/THIRD-PARTY-NOTICES"
 report "sync restores the npm package's notices" $?
+
+make_tree "0.2.0" "0.1.0"
+"$tool" > /dev/null 2>&1
+grep -q "^    ModuleVersion     = '0.2.0'$" "$work/tree/sources/powershell/FsDigest/FsDigest.psd1" \
+    && grep -q "^    PowerShellVersion = '5.1'$" "$work/tree/sources/powershell/FsDigest/FsDigest.psd1"
+report "sync stamps the PowerShell module version and nothing else in it" $?
+
+make_tree "0.1.0" "0.1.0"
+sed "s/^    ModuleVersion     = '0.1.0'$/    ModuleVersion     = '0.0.9'/" "$work/tree/sources/powershell/FsDigest/FsDigest.psd1" > "$work/edit" \
+    && cp "$work/edit" "$work/tree/sources/powershell/FsDigest/FsDigest.psd1"
+"$tool" --check > /dev/null 2>&1
+[ $? -eq 1 ]
+report "check fails when the PowerShell module version lags" $?
+
+make_tree "0.1.0" "0.1.0"
+printf "@{\n    RootModule = 'Demo.psm1'\n}\n" > "$work/tree/sources/powershell/FsDigest/FsDigest.psd1"
+"$tool" --check > /dev/null 2>&1
+[ $? -eq 1 ]
+report "check fails when the PowerShell module's version line cannot be read" $?
 
 make_tree "1.2" "0.1.0"
 "$tool" --check > /dev/null 2>&1
