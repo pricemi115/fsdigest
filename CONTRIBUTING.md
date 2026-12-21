@@ -52,6 +52,15 @@ npm test
 
 The build needs Node 22.13 or newer for `@napi-rs/cli`. The tests run every golden through the built add-on.
 
+The PowerShell module's tooling needs PowerShell 7.4 or newer (`pwsh`) to run the scripts. Pester (the tests) and PSScriptAnalyzer (the linter) are development-only: they are never part of the shipped module. Their exact versions are pinned in `sources/powershell/requirements.psd1`. Save them into the git-ignored `sources/powershell/.tools` folder once on a new machine, with no administrator rights and nothing installed system-wide, then lint and test:
+
+```bash
+pwsh sources/tools/setup-powershell-dev.ps1
+pwsh sources/tools/test-powershell.ps1
+```
+
+To change a tool's version, edit `requirements.psd1` and rerun the setup script.
+
 See `sources/fixtures/README.md` for the fixtures and how to regenerate the goldens.
 
 ## Coding standards
