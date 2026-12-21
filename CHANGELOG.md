@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `fsdigest-node` and the npm package `fsdigest` (`sources/bindings/node`): a
+  Node.js binding built with napi-rs. `hash(paths, options?)` returns a
+  promise for the root digest, every entry, optional duplicate groups and
+  totals, hashing on Node's thread pool. A string is one path and an array is
+  a batch. Prebuilt for macOS arm64, Windows x64 and Linux x64, with tests
+  against every golden and a release workflow that assembles the packages.
+- GitHub Actions workflows that build, lint and test the workspace and the
+  Node add-on on macOS, Windows and Linux.
+
 ## [0.1.0] - 2026-12-20
 
 First release, published to crates.io as `fsdigest-core` and `fsdigest`.

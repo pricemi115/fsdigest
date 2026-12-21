@@ -6,8 +6,12 @@
 !/dist/README.md
 target/
 node_modules/
+*.node
 
 .DS_Store
+
+# 1Password CLI shell-plugin settings (account, vault and item ids; per machine)
+.op/
 
 # Editor / IDE
 .vscode/

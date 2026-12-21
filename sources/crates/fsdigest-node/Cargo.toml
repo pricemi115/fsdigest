@@ -1,0 +1,25 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+
+[package]
+name = "fsdigest-node"
+description = "Node.js binding for fsdigest, built with napi-rs."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+fsdigest-core.workspace = true
+napi = "3.17.0"
+napi-derive = "3.8.0"
+
+[build-dependencies]
+napi-build = "2.7.0"
+
+[dev-dependencies]
+tempfile = "3"

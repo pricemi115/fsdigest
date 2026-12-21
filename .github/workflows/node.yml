@@ -1,0 +1,121 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+#
+# Builds the Node.js add-on on macOS (Apple silicon), Windows (x64) and Linux
+# (x64), runs the tests against each build, and keeps the binaries as
+# artifacts.
+#
+# A manual run on main can also assemble the npm packages and publish them.
+# The mode defaults to none; a dry run uses no token, and a real publish waits
+# for approval of the `npm-publish` environment and needs a granular npm token
+# in the NPM_TOKEN secret of that environment.
+
+name: Node
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Assemble the npm packages, then dry-run or really publish them
+        type: choice
+        options: [none, dry-run, publish]
+        default: none
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: build and test (${{ matrix.target }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-latest
+            target: aarch64-apple-darwin
+          - os: windows-latest
+            target: x86_64-pc-windows-msvc
+          - os: ubuntu-latest
+            target: x86_64-unknown-linux-gnu
+    defaults:
+      run:
+        shell: bash
+        working-directory: sources/bindings/node
+    steps:
+      # actions/checkout v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      # actions/setup-node v7.2.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 22
+      - name: Install Rust
+        run: rustup toolchain install stable --profile minimal && rustup default stable
+      - name: Install npm packages
+        run: npm ci --ignore-scripts
+      - name: Build
+        run: npm run build
+      - name: The committed loader and types match the build
+        if: runner.os == 'Linux'
+        run: git diff --exit-code -- index.js index.d.ts
+      - name: Test
+        run: npm test
+      # actions/upload-artifact v7.0.2
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: bindings-${{ matrix.target }}
+          path: sources/bindings/node/*.node
+          if-no-files-found: error
+
+  publish:
+    name: assemble and publish (${{ inputs.mode }})
+    needs: build
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.mode != 'none'
+    runs-on: ubuntu-latest
+    environment: npm-publish
+    permissions:
+      contents: read
+      id-token: write
+    defaults:
+      run:
+        shell: bash
+        working-directory: sources/bindings/node
+    steps:
+      # actions/checkout v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      # actions/setup-node v7.2.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 22
+          registry-url: https://registry.npmjs.org
+      - name: Check that every version agrees
+        working-directory: sources
+        run: ./tools/sync-version --check
+      - name: Install npm packages
+        run: npm ci --ignore-scripts
+      # actions/download-artifact v8.0.2
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          pattern: bindings-*
+          path: sources/bindings/node/artifacts
+      - name: Assemble the packages
+        run: |
+          npx napi create-npm-dirs
+          node scripts/stage-npm.mjs
+          npx napi artifacts --output-dir artifacts
+          npx napi pre-publish --skip-optional-publish --no-gh-release
+      - name: Publish (or dry-run) the platform packages, then the main package
+        env:
+          NODE_AUTH_TOKEN: ${{ inputs.mode == 'publish' && secrets.NPM_TOKEN || '' }}
+          NPM_FLAGS: ${{ inputs.mode == 'publish' && '--access public --provenance' || '--access public --dry-run' }}
+        run: |
+          for dir in npm/*/; do
+            (cd "$dir" && npm publish $NPM_FLAGS)
+          done
+          npm publish $NPM_FLAGS

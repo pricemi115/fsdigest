@@ -1,0 +1,4 @@
+# Link the C runtime into Windows builds so the add-on and the command line run
+# on a machine that has no Visual C++ redistributable installed.
+[target.'cfg(all(windows, target_env = "msvc"))']
+rustflags = ["-C", "target-feature=+crt-static"]

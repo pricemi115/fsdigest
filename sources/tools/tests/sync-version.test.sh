@@ -46,13 +46,18 @@ fsdigest-core = { path = "crates/fsdigest-core", version = "$2" }
 [workspace.dependencies.other]
 version = "9.9.9"
 EOF
-    for file in LICENSE-MIT LICENSE-APACHE NOTICE; do
+    for file in LICENSE-MIT LICENSE-APACHE NOTICE THIRD-PARTY-NOTICES; do
         printf 'root %s\n' "$file" > "$work/tree/$file"
     done
-    mkdir -p "$work/tree/sources/crates/demo"
+    mkdir -p "$work/tree/sources/crates/demo" "$work/tree/sources/bindings/node"
     : > "$work/tree/sources/crates/demo/Cargo.toml"
     for file in LICENSE-MIT LICENSE-APACHE NOTICE; do
         cp "$work/tree/$file" "$work/tree/sources/crates/demo/$file"
+    done
+    printf '{\n  "name": "demo",\n  "version": "%s",\n  "devDependencies": {\n    "x": "^9.9.9"\n  }\n}\n' "$2" \
+        > "$work/tree/sources/bindings/node/package.json"
+    for file in LICENSE-MIT LICENSE-APACHE NOTICE THIRD-PARTY-NOTICES; do
+        cp "$work/tree/$file" "$work/tree/sources/bindings/node/$file"
     done
     FSDIGEST_ROOT="$work/tree"
     export FSDIGEST_ROOT
@@ -130,6 +135,34 @@ report "sync restores the license copies from the root" $?
 
 "$tool" --check > /dev/null 2>&1
 report "check passes after the license copies are restored" $?
+
+make_tree "0.2.0" "0.1.0"
+"$tool" > /dev/null 2>&1
+grep -q '^  "version": "0.2.0",$' "$work/tree/sources/bindings/node/package.json" \
+    && grep -q '"x": "^9.9.9"' "$work/tree/sources/bindings/node/package.json"
+report "sync stamps the npm package version and nothing else in it" $?
+
+make_tree "0.1.0" "0.1.0"
+sed 's/^  "version": "0.1.0",$/  "version": "0.0.9",/' "$work/tree/sources/bindings/node/package.json" > "$work/edit" \
+    && cp "$work/edit" "$work/tree/sources/bindings/node/package.json"
+"$tool" --check > /dev/null 2>&1
+[ $? -eq 1 ]
+report "check fails when the npm package version lags" $?
+
+make_tree "0.1.0" "0.1.0"
+printf '{\n  "name": "demo",\n  "version": "0.1.0"\n}\n' > "$work/tree/sources/bindings/node/package.json"
+"$tool" --check > /dev/null 2>&1
+[ $? -eq 1 ]
+report "check fails when the npm package's version line cannot be read" $?
+
+make_tree "0.1.0" "0.1.0"
+printf 'changed\n' > "$work/tree/sources/bindings/node/THIRD-PARTY-NOTICES"
+"$tool" --check > /dev/null 2>&1
+[ $? -eq 1 ]
+report "check fails when the npm package's notices differ" $?
+"$tool" > /dev/null 2>&1
+cmp -s "$work/tree/THIRD-PARTY-NOTICES" "$work/tree/sources/bindings/node/THIRD-PARTY-NOTICES"
+report "sync restores the npm package's notices" $?
 
 make_tree "1.2" "0.1.0"
 "$tool" --check > /dev/null 2>&1

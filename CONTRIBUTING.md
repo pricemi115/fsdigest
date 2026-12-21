@@ -41,6 +41,17 @@ The Node tooling that generates and checks the golden digests needs Node 22 or n
 cd sources/tools/golden && node --test tests/*.test.mjs
 ```
 
+The Node.js binding lives in `sources/crates/fsdigest-node` (Rust) and `sources/bindings/node` (the npm package). Build and test it with:
+
+```bash
+cd sources/bindings/node
+npm ci
+npm run build
+npm test
+```
+
+The build needs Node 22.13 or newer for `@napi-rs/cli`. The tests run every golden through the built add-on.
+
 See `sources/fixtures/README.md` for the fixtures and how to regenerate the goldens.
 
 ## Coding standards
