@@ -4,10 +4,21 @@
 # (x64), runs the tests against each build, and keeps the binaries as
 # artifacts.
 #
-# A manual run on main can also assemble the npm packages and publish them.
-# The mode defaults to none; a dry run uses no token, and a real publish waits
-# for approval of the `npm-publish` environment and needs a granular npm token
-# in the NPM_TOKEN secret of that environment.
+# A manual run on main can also assemble the npm packages and stage them with
+# `npm stage publish`. Staging puts each version in the registry out of public
+# view; nothing goes live until a maintainer approves it with a two-factor
+# code (`npm stage approve <stage-id>`), platform packages first. The mode
+# defaults to none; a dry run uses no token, and staging waits for approval of
+# the `npm-publish` environment and needs a granular npm token with the
+# "Read and write (stage only)" permission in the NPM_TOKEN secret of that
+# environment. The token needs no two-factor bypass.
+#
+# Approve the three platform stages one by one, then the main one: `fsdigest`
+# depends on the platform packages by exact version, so approving it first
+# leaves installs without a binary. Staging a new name publishes a public
+# `0.0.0-stage` placeholder at once. A staged version holds its version number,
+# so after a failed or partial run reject the old stages (`npm stage reject`)
+# or bump the version before running again.
 
 name: Node
 
@@ -18,9 +29,9 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: Assemble the npm packages, then dry-run or really publish them
+        description: Assemble the npm packages, then dry-run or really stage them (approval is separate)
         type: choice
-        options: [none, dry-run, publish]
+        options: [none, dry-run, stage]
         default: none
 
 permissions:
@@ -72,7 +83,7 @@ jobs:
           if-no-files-found: error
 
   publish:
-    name: assemble and publish (${{ inputs.mode }})
+    name: assemble and stage (${{ inputs.mode }})
     needs: build
     if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.mode != 'none'
     runs-on: ubuntu-latest
@@ -94,6 +105,8 @@ jobs:
         with:
           node-version: 22
           registry-url: https://registry.npmjs.org
+      - name: Install an npm that has `npm stage`
+        run: npm install -g npm@11.21.3 && npm --version
       - name: Check that every version agrees
         working-directory: sources
         run: ./tools/sync-version --check
@@ -110,12 +123,12 @@ jobs:
           node scripts/stage-npm.mjs
           npx napi artifacts --output-dir artifacts
           npx napi pre-publish --skip-optional-publish --no-gh-release
-      - name: Publish (or dry-run) the platform packages, then the main package
+      - name: Stage (or dry-run) the platform packages, then the main package
         env:
-          NODE_AUTH_TOKEN: ${{ inputs.mode == 'publish' && secrets.NPM_TOKEN || '' }}
-          NPM_FLAGS: ${{ inputs.mode == 'publish' && '--access public --provenance' || '--access public --dry-run' }}
+          NODE_AUTH_TOKEN: ${{ inputs.mode == 'stage' && secrets.NPM_TOKEN || '' }}
+          NPM_FLAGS: ${{ inputs.mode == 'stage' && '--access public --provenance' || '--access public --dry-run' }}
         run: |
           for dir in npm/*/; do
-            (cd "$dir" && npm publish $NPM_FLAGS)
+            (cd "$dir" && npm stage publish $NPM_FLAGS)
           done
-          npm publish $NPM_FLAGS
+          npm stage publish $NPM_FLAGS
