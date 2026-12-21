@@ -100,6 +100,7 @@ function New-StagedModule {
     foreach ($file in 'FsDigest.psd1', 'FsDigest.psm1', 'FsDigest.Format.ps1xml') {
         Copy-Item -LiteralPath (Join-Path $script:ModuleDir $file) -Destination $staged
     }
+    Copy-Item -LiteralPath (Join-Path $script:ModuleDir 'en-US') -Destination $staged -Recurse
     $bin = Join-Path (Join-Path $staged 'bin') (Get-TestRid)
     New-Item -ItemType Directory -Path $bin -Force | Out-Null
     Copy-Item -LiteralPath $CliPath -Destination (Join-Path $bin ([System.IO.Path]::GetFileName($CliPath)))

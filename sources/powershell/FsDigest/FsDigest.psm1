@@ -367,6 +367,25 @@ function New-FsDigestErrorRecord {
             $category = 'InvalidArgument'
             $exception = [System.ArgumentException]::new($Message)
         }
+        'InvalidInput' {
+            $category = 'InvalidArgument'
+            $exception = [System.ArgumentException]::new($Message)
+        }
+        'InvalidPath' {
+            $category = 'InvalidArgument'
+            $exception = [System.ArgumentException]::new($Message)
+        }
+        'TooManyResults' {
+            $category = 'InvalidOperation'
+        }
+        'FileExists' {
+            $category = 'ResourceExists'
+            $exception = [System.IO.IOException]::new($Message)
+        }
+        'WriteFailed' {
+            $category = 'WriteError'
+            $exception = [System.IO.IOException]::new($Message)
+        }
         'io' {
             $category = 'ReadError'
             $exception = [System.IO.IOException]::new($Message)
@@ -924,4 +943,443 @@ function Get-FsDigest {
     }
 }
 
-Export-ModuleMember -Function 'Get-FsDigest'
+<#
+.SYNOPSIS
+Checks that an object is an FsDigest result and stops the command if not.
+
+.PARAMETER Cmdlet
+[System.Management.Automation.PSCmdlet] The running command, for $PSCmdlet.
+
+.PARAMETER InputObject
+[object] What the caller passed.
+
+.NOTES
+Throws a terminating FsDigest.InvalidInput error when the object is not an
+FsDigest.Result, as returned by Get-FsDigest.
+#>
+function Assert-FsDigestResult {
+    [CmdletBinding()]
+    [OutputType([void])]
+    param(
+        [Parameter(Mandatory)]
+        [System.Management.Automation.PSCmdlet]$Cmdlet,
+
+        [AllowNull()]
+        [object]$InputObject
+    )
+
+    if ($null -ne $InputObject -and $InputObject.PSObject.TypeNames -contains 'FsDigest.Result') {
+        return
+    }
+    $record = New-FsDigestErrorRecord -Code 'InvalidInput' -Message 'The input is not a result from Get-FsDigest. Pipe or pass the output of Get-FsDigest.' -TargetObject $InputObject
+    $Cmdlet.ThrowTerminatingError($record)
+}
+
+<#
+.SYNOPSIS
+Turns a path for a report file into a full, checked, native path.
+
+.DESCRIPTION
+Relative paths are taken from the PowerShell location. The file need not exist,
+but its folder must, and the path must be in the file system and must not name
+a folder.
+
+.PARAMETER Cmdlet
+[System.Management.Automation.PSCmdlet] The running command, for $PSCmdlet.
+
+.PARAMETER Path
+[string] The path as the caller typed it.
+
+.PARAMETER Literal
+[switch] Take the path exactly, without wildcard handling.
+
+.OUTPUTS
+[string] The full path.
+
+.NOTES
+Throws a terminating error when the path has a wildcard (without Literal), is
+not in the file system, names a folder, or has a folder that does not exist.
+#>
+function Resolve-FsDigestOutputPath {
+    [CmdletBinding()]
+    [OutputType([string])]
+    param(
+        [Parameter(Mandatory)]
+        [System.Management.Automation.PSCmdlet]$Cmdlet,
+
+        [Parameter(Mandatory)]
+        [string]$Path,
+
+        [switch]$Literal
+    )
+
+    $plain = $Path
+    if (-not $Literal) {
+        if ([System.Management.Automation.WildcardPattern]::ContainsWildcardCharacters($Path)) {
+            $record = New-FsDigestErrorRecord -Code 'InvalidPath' -Message "'$Path' has a wildcard character. Use -LiteralPath for a file name that contains one." -TargetObject $Path
+            $Cmdlet.ThrowTerminatingError($record)
+        }
+        $plain = [System.Management.Automation.WildcardPattern]::Unescape($Path)
+    }
+    $provider = $null
+    $drive = $null
+    $full = $Cmdlet.SessionState.Path.GetUnresolvedProviderPathFromPSPath($plain, [ref]$provider, [ref]$drive)
+    if ($provider.Name -ne 'FileSystem') {
+        $Cmdlet.ThrowTerminatingError((New-FsDigestErrorRecord -Code 'NotFileSystem' -Message "'$Path' is not a file-system path." -TargetObject $Path))
+    }
+    if ([System.IO.Directory]::Exists($full)) {
+        $Cmdlet.ThrowTerminatingError((New-FsDigestErrorRecord -Code 'InvalidPath' -Message "'$Path' is a folder; give the name of a file." -TargetObject $Path))
+    }
+    $folder = [System.IO.Path]::GetDirectoryName($full)
+    if (-not [string]::IsNullOrEmpty($folder) -and -not [System.IO.Directory]::Exists($folder)) {
+        $Cmdlet.ThrowTerminatingError((New-FsDigestErrorRecord -Code 'not_found' -Message "Cannot find the folder '$folder' because it does not exist." -TargetObject $folder))
+    }
+    $full
+}
+
+<#
+.SYNOPSIS
+Builds the text of a report from a result.
+
+.DESCRIPTION
+LegacyCsv is the entries' own LegacyCsv lines, each followed by a line feed,
+exactly as the engine's csv-legacy format writes them. Csv is one row per entry
+with the columns Kind, Path, Depth, Size, Digest, Status and Reason, separated
+by commas and ending each row with a carriage return and line feed. Json holds
+the result's properties, with the elapsed time as ElapsedMs, and every list as
+a list even when it has one item.
+
+.PARAMETER Result
+[pscustomobject] An FsDigest.Result.
+
+.PARAMETER Format
+[string] LegacyCsv, Csv or Json.
+
+.OUTPUTS
+[string] The report text.
+#>
+function ConvertTo-FsDigestReportText {
+    [CmdletBinding()]
+    [OutputType([string])]
+    param(
+        [Parameter(Mandatory)]
+        [pscustomobject]$Result,
+
+        [Parameter(Mandatory)]
+        [ValidateSet('LegacyCsv', 'Csv', 'Json')]
+        [string]$Format
+    )
+
+    switch ($Format) {
+        'LegacyCsv' {
+            $builder = [System.Text.StringBuilder]::new()
+            foreach ($entry in $Result.Entries) {
+                if ($null -ne $entry.LegacyCsv) {
+                    [void]$builder.Append($entry.LegacyCsv).Append("`n")
+                }
+            }
+            $builder.ToString()
+        }
+        'Csv' {
+            $rows = $Result.Entries | Select-Object -Property Kind, Path, Depth, Size, Digest, Status, Reason
+            (($rows | ConvertTo-Csv -NoTypeInformation -Delimiter ',') -join "`r`n") + "`r`n"
+        }
+        'Json' {
+            $entries = foreach ($entry in $Result.Entries) {
+                [ordered]@{
+                    Kind      = $entry.Kind
+                    Path      = $entry.Path
+                    Depth     = $entry.Depth
+                    Size      = $entry.Size
+                    Digest    = $entry.Digest
+                    Status    = $entry.Status
+                    Reason    = $entry.Reason
+                    LegacyCsv = $entry.LegacyCsv
+                }
+            }
+            $duplicates = foreach ($group in $Result.Duplicates) {
+                [ordered]@{
+                    Digest      = $group.Digest
+                    Paths       = @($group.Paths)
+                    Passthrough = $group.Passthrough
+                }
+            }
+            $document = [ordered]@{
+                Path        = @($Result.Path)
+                Algorithm   = $Result.Algorithm
+                Digest      = $Result.Digest
+                Files       = $Result.Files
+                Directories = $Result.Directories
+                Bytes       = $Result.Bytes
+                Unreadable  = $Result.Unreadable
+                ElapsedMs   = [long]$Result.Elapsed.TotalMilliseconds
+                Entries     = @($entries)
+                Duplicates  = @($duplicates)
+            }
+            (ConvertTo-Json -InputObject $document -Depth 5) -replace "`r`n", "`n"
+        }
+    }
+}
+
+<#
+.SYNOPSIS
+Lists the duplicate groups in a result from Get-FsDigest.
+
+.DESCRIPTION
+Emits the duplicate groups the engine found in a result: nodes, files or
+folders, that have the same digest. The engine does the grouping, so the
+groups are the same on every platform.
+
+A folder whose only child with a digest is one item always has the same digest
+as that item, which makes a trivial group (a "passthrough" pair). Those are hidden unless
+-IncludePassthrough is given.
+
+.PARAMETER InputObject
+[pscustomobject] A result from Get-FsDigest. May come from the pipeline.
+
+.PARAMETER IncludePassthrough
+[switch] Also emit groups where a folder only repeats its single child.
+
+.INPUTS
+FsDigest.Result, from Get-FsDigest.
+
+.OUTPUTS
+FsDigest.Duplicate. Digest, Paths (the full paths that share it) and
+Passthrough.
+
+.EXAMPLE
+Get-FsDigest -Path ~/Pictures | Find-FsDigestDuplicate
+
+Lists the files and folders under Pictures that are exact copies of each other.
+
+.EXAMPLE
+$result = Get-FsDigest -Path C:\Data
+Find-FsDigestDuplicate -InputObject $result -IncludePassthrough | Format-List
+
+Includes the trivial groups where a folder holds one item, and shows each
+group as a list.
+
+.EXAMPLE
+Get-FsDigest -Path D:\Backups | Find-FsDigestDuplicate | ForEach-Object { $_.Paths | Select-Object -Skip 1 }
+
+Lists every copy except the first of each group, which are the ones to review
+for deletion.
+
+.NOTES
+Paths are full paths, as in the result. Nothing is emitted when there are no
+duplicates. A value that is not a result from Get-FsDigest is a terminating
+error, FsDigest.InvalidInput.
+
+.LINK
+Get-FsDigest
+#>
+function Find-FsDigestDuplicate {
+    [CmdletBinding()]
+    [OutputType('FsDigest.Duplicate')]
+    param(
+        [Parameter(Mandatory, Position = 0, ValueFromPipeline)]
+        [AllowNull()]
+        [object]$InputObject,
+
+        [switch]$IncludePassthrough
+    )
+
+    process {
+        $results = @($InputObject)
+        if ($results.Count -eq 0) {
+            Assert-FsDigestResult -Cmdlet $PSCmdlet -InputObject $null
+        }
+        foreach ($result in $results) {
+            Assert-FsDigestResult -Cmdlet $PSCmdlet -InputObject $result
+            foreach ($group in $result.Duplicates) {
+                if ($IncludePassthrough -or -not $group.Passthrough) {
+                    $group
+                }
+            }
+        }
+    }
+}
+
+<#
+.SYNOPSIS
+Writes a result from Get-FsDigest to a file as LegacyCsv, Csv or Json.
+
+.DESCRIPTION
+LegacyCsv writes the report grumptech-fs-hasher v1.1.2 wrote: one line for
+each file and folder it listed, in the engine's order, with a line feed after
+every line. The lines are exactly the engine's own, so the file is the same
+bytes as 'fsdigest --format csv-legacy' for the same path. Nodes v1 never
+listed (links that loop, links to nowhere, skipped items) are not in it.
+
+Csv writes one row for each entry with the columns Kind, Path, Depth, Size,
+Digest, Status and Reason. A missing digest is an empty field.
+
+Json writes the result's properties (Path, Algorithm, Digest, Files,
+Directories, Bytes, Unreadable, ElapsedMs, Entries and Duplicates), with each
+entry's LegacyCsv line.
+
+Every file is UTF-8 without a byte-order mark. An existing file is replaced
+unless -NoClobber is given.
+
+.PARAMETER InputObject
+[pscustomobject] A result from Get-FsDigest. May come from the pipeline. One
+result is written to one file.
+
+.PARAMETER Format
+[string] LegacyCsv, Csv or Json.
+
+.PARAMETER Path
+[string] The file to write. Relative paths are taken from the current
+PowerShell location. Wildcards are not allowed. The file's folder must exist.
+
+.PARAMETER LiteralPath
+[string] The file to write, with no wildcard handling.
+
+.PARAMETER NoClobber
+[switch] Do not replace an existing file.
+
+.PARAMETER PassThru
+[switch] Return the file that was written as a FileInfo.
+
+.INPUTS
+FsDigest.Result, from Get-FsDigest.
+
+.OUTPUTS
+None, or System.IO.FileInfo with -PassThru.
+
+.EXAMPLE
+Get-FsDigest -Path C:\Photos | Export-FsDigestReport -Format LegacyCsv -Path photos.csv
+
+Writes the same report grumptech-fs-hasher produced for the Photos folder.
+
+.EXAMPLE
+$result = Get-FsDigest -Path ~/Documents
+Export-FsDigestReport -InputObject $result -Format Json -Path docs.json -NoClobber
+
+Saves the whole result as JSON, and fails instead of replacing docs.json.
+
+.EXAMPLE
+Get-FsDigest -Path D:\Data | Export-FsDigestReport -Format Csv -Path data.csv -PassThru | Invoke-Item
+
+Writes one row per file and folder, then opens the file.
+
+.NOTES
+Paths in the report are the full paths Get-FsDigest passed to the engine, so
+LegacyCsv matches v1 byte for byte when v1 was given the same full path. The
+command supports -WhatIf and -Confirm. A value that is not a result from
+Get-FsDigest is FsDigest.InvalidInput; more than one result for the same call
+is FsDigest.TooManyResults, found before anything is written; an existing file
+with -NoClobber is FsDigest.FileExists; a file that cannot be written is
+FsDigest.WriteFailed, and no object is returned for it.
+
+Every field in the Csv report is quoted by PowerShell 5.1, but only the fields
+that need it are in PowerShell 7, and 5.1 writes a missing value as an empty
+quoted string; both are valid CSV. No Csv field can start with = + - or @, so a
+spreadsheet will not take one for a formula: paths are full paths and the other
+columns are words, numbers or hexadecimal.
+
+.LINK
+Get-FsDigest
+#>
+function Export-FsDigestReport {
+    [CmdletBinding(DefaultParameterSetName = 'Path', SupportsShouldProcess)]
+    [OutputType([void], [System.IO.FileInfo])]
+    param(
+        [Parameter(Mandatory, ValueFromPipeline)]
+        [AllowNull()]
+        [object]$InputObject,
+
+        [Parameter(Mandatory)]
+        [ValidateSet('LegacyCsv', 'Csv', 'Json')]
+        [string]$Format,
+
+        [Parameter(ParameterSetName = 'Path', Mandatory, Position = 0)]
+        [ValidateNotNullOrEmpty()]
+        [string]$Path,
+
+        [Parameter(ParameterSetName = 'LiteralPath', Mandatory)]
+        [Alias('PSPath')]
+        [ValidateNotNullOrEmpty()]
+        [string]$LiteralPath,
+
+        [switch]$NoClobber,
+
+        [switch]$PassThru
+    )
+
+    begin {
+        $results = [System.Collections.Generic.List[object]]::new()
+    }
+
+    process {
+        $items = @($InputObject)
+        if ($items.Count -eq 0) {
+            Assert-FsDigestResult -Cmdlet $PSCmdlet -InputObject $null
+        }
+        foreach ($item in $items) {
+            Assert-FsDigestResult -Cmdlet $PSCmdlet -InputObject $item
+            $results.Add($item)
+        }
+        if ($results.Count -gt 1) {
+            $record = New-FsDigestErrorRecord -Code 'TooManyResults' -Message 'Export-FsDigestReport writes one result to one file. Run it once for each result.' -TargetObject $null
+            $PSCmdlet.ThrowTerminatingError($record)
+        }
+    }
+
+    end {
+        if ($results.Count -eq 0) {
+            return
+        }
+
+        if ($PSCmdlet.ParameterSetName -eq 'LiteralPath') {
+            $full = Resolve-FsDigestOutputPath -Cmdlet $PSCmdlet -Path $LiteralPath -Literal
+        }
+        else {
+            $full = Resolve-FsDigestOutputPath -Cmdlet $PSCmdlet -Path $Path
+        }
+
+        $text = ConvertTo-FsDigestReportText -Result $results[0] -Format $Format
+        if ($Format -eq 'Json') {
+            $text = "$text`n"
+        }
+        $bytes = [System.Text.UTF8Encoding]::new($false).GetBytes($text)
+        if (-not $PSCmdlet.ShouldProcess($full, "Write the $Format report")) {
+            return
+        }
+
+        $mode = if ($NoClobber) { [System.IO.FileMode]::CreateNew } else { [System.IO.FileMode]::Create }
+        $opened = $false
+        try {
+            $stream = [System.IO.FileStream]::new($full, $mode, [System.IO.FileAccess]::Write, [System.IO.FileShare]::None)
+            $opened = $true
+            try {
+                $stream.Write($bytes, 0, $bytes.Length)
+            }
+            finally {
+                $stream.Dispose()
+            }
+        }
+        catch {
+            $cause = $_.Exception
+            if ($null -ne $cause.InnerException) {
+                $cause = $cause.InnerException
+            }
+            if ($opened) {
+                # The file is ours and incomplete; leaving it would look like a finished report.
+                try { [System.IO.File]::Delete($full) } catch { Write-Verbose "Could not remove the incomplete file '$full': $($_.Exception.Message)" }
+            }
+            if (-not $opened -and $NoClobber -and $cause -is [System.IO.IOException] -and [System.IO.File]::Exists($full)) {
+                $record = New-FsDigestErrorRecord -Code 'FileExists' -Message "The file '$full' already exists and -NoClobber was given." -TargetObject $full
+            }
+            else {
+                $record = New-FsDigestErrorRecord -Code 'WriteFailed' -Message "Cannot write '$full': $($cause.Message)" -TargetObject $full
+            }
+            $PSCmdlet.ThrowTerminatingError($record)
+        }
+        if ($PassThru) {
+            Get-Item -LiteralPath $full
+        }
+    }
+}
+
+Export-ModuleMember -Function 'Get-FsDigest', 'Find-FsDigestDuplicate', 'Export-FsDigestReport'

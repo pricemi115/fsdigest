@@ -1,0 +1,150 @@
+TOPIC
+    about_FsDigest
+
+SHORT DESCRIPTION
+    Hashes files and folders into one digest per item, finds duplicates, and
+    writes reports, using the fsdigest engine bundled with the module.
+
+LONG DESCRIPTION
+    FsDigest gives every file, every folder and every batch of paths a digest.
+    The same digest rules are used by the fsdigest command-line tool, the npm
+    package and the Apple apps, so the same data gives the same digest
+    everywhere. All hashing is done by the engine, a small program written in
+    Rust that ships inside the module (bin\<platform>\fsdigest). The module
+    starts it, reads what it reports, and returns PowerShell objects.
+
+COMMANDS
+    Get-FsDigest            Hashes paths and returns a result object.
+    Find-FsDigestDuplicate  Lists the duplicate groups in a result.
+    Export-FsDigestReport   Writes a result as LegacyCsv, Csv or Json.
+
+    Use Get-Help <command> -Full for the parameters and examples.
+
+HOW A DIGEST IS BUILT
+    These rules are those of grumptech-fs-hasher 1.1.2, so existing digests
+    stay valid.
+
+    A file's digest is the hash of its bytes, written in upper-case
+    hexadecimal.
+
+    A folder's digest is built from its children's digests:
+
+    - Children without a digest (empty folders, unreadable items) are left
+      out.
+    - The remaining digests are sorted as text.
+    - If none remain, the folder has no digest. If one remains, the folder
+      has that same digest (a "passthrough"). If two or more remain, the
+      folder's digest is the hash of all of them joined together.
+
+    A batch (several -Path values in one call) combines its elements the same
+    way a folder combines its children.
+
+    Names and folder structure are never part of a digest. Two folders that
+    hold the same file contents have the same digest even if the files are
+    named differently, and renaming a file does not change its folder's
+    digest.
+
+    The algorithms are MD5, SHA1, SHA224, SHA256 (the default), SHA384 and
+    SHA512. MD5 and SHA1 are not secure against a deliberate attacker; use
+    them only for compatibility.
+
+WHAT IS INCLUDED
+    - Files and folders whose names start with a dot, and items marked hidden
+      or system, are always included.
+    - Links are followed. A link to a file counts as that file, and a link to
+      a folder counts as that folder.
+    - A link that loops back to a folder above it, a chain of links that never
+      ends, and a link to nothing are not followed. They are left out of the
+      digest and reported as errors (see ERRORS).
+    - Pipes, sockets and devices are skipped quietly.
+
+THE RESULT
+    Get-FsDigest returns an FsDigest.Result with these properties:
+
+    Path        The full paths that were hashed.
+    Algorithm   The algorithm used.
+    Digest      The root digest, or nothing when the item has no digest.
+    Files, Directories, Bytes
+                Totals for what was read.
+    Unreadable  How many items could not be read.
+    Elapsed     How long the engine ran, as a TimeSpan.
+    Entries     One FsDigest.Entry for every file, folder and batch: Kind,
+                Path, Depth, Size, Digest, Status, Reason and LegacyCsv.
+    Duplicates  The duplicate groups, as FsDigest.Duplicate objects.
+
+    Paths are passed to the engine as full paths, so they appear as full paths
+    in the result, in LegacyCsv and in the duplicate groups.
+
+    Status is Ok, Unreadable, Cycle or Skipped; it is always spelled out.
+    Entries are in the engine's order: within each folder, subfolders first,
+    then files, each sorted by name, so the order is the same on every
+    machine.
+
+PIPELINES AND BATCHES
+    One call with several paths is one batch with one combined digest:
+
+        Get-FsDigest -Path .\a.txt, .\b.txt, .\Notes
+
+    Paths that arrive through the pipeline are hashed one at a time, giving
+    one result for each:
+
+        Get-ChildItem -Directory | Get-FsDigest
+
+ERRORS
+    A path that does not exist, or a wildcard that matches nothing, is a
+    non-terminating error (ErrorId FsDigest.not_found); a path that exists
+    but cannot be used is FsDigest.io. An unreadable item inside a folder is
+    FsDigest.Unreadable, and a loop is FsDigest.Cycle. The command carries on
+    and the next piped item is still hashed. If several paths of one batch
+    cannot be used, nothing is hashed and there is one error for each.
+
+    Anything that makes the whole run impossible, such as a bad argument or
+    more files than the engine's limit, is a terminating error
+    (FsDigest.<code>). Use -ErrorAction Stop to make every problem
+    terminating.
+
+    Names in messages have control characters escaped as \u{hex}, so a
+    hostile file name cannot change what you see in the terminal.
+
+REPORTS
+    Export-FsDigestReport -Format LegacyCsv writes the report v1 wrote: one
+    line for each listed item, "(D);>path;DIGEST" with one space of indent for
+    each level of depth, and a line feed after every line. It is the same
+    bytes as the engine's own csv-legacy output for the same path. Csv writes
+    one row for each entry. Json writes the whole result. All files are UTF-8
+    without a byte-order mark.
+
+THE BUNDLED ENGINE
+    The engine for your platform is in the module folder:
+
+        $module = (Get-Module FsDigest).ModuleBase
+        Get-ChildItem (Join-Path $module bin) -Recurse -File
+
+    It supports Windows (x64 and arm64) and macOS (arm64 and x64). The module
+    checks, when it loads, that the engine's version is the module's version,
+    and refuses to load if they differ.
+
+    You can run the engine yourself:
+
+        & "$module\bin\win-x64\fsdigest.exe" --format jsonl --dups C:\Data
+
+    Its options and output formats are described in its own documentation
+    (fsdigest --help).
+
+NOTES
+    Progress is shown with Write-Progress while a run is going. Set
+    $ProgressPreference to 'SilentlyContinue' to turn it off.
+
+    On Windows, the paths of one call must fit in a command line of about
+    30,000 characters. A longer list fails with FsDigest.PathListTooLong.
+
+    The module runs in Windows PowerShell 5.1 and in PowerShell 7.6 or newer.
+
+SEE ALSO
+    Get-FsDigest
+    Find-FsDigestDuplicate
+    Export-FsDigestReport
+    https://github.com/pricemi115/fsdigest
+
+KEYWORDS
+    FsDigest, hash, digest, checksum, duplicate, SHA256

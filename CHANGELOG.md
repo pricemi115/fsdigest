@@ -28,12 +28,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - GitHub Actions workflows that build, lint and test the workspace and the
   Node add-on on macOS, Windows and Linux.
 - The `FsDigest` PowerShell module (`sources/powershell/FsDigest`), for
-  Windows PowerShell 5.1 and PowerShell 7.6 or newer: `Get-FsDigest` runs the bundled
-  engine and returns typed result, entry and duplicate objects with default
-  table views. Paths resolve from the PowerShell location, several `-Path`
-  values form a batch, piped items are hashed one at a time, and missing
-  paths, unreadable files and looping links are non-terminating errors. Not
-  published yet.
+  Windows PowerShell 5.1 and PowerShell 7.6 or newer. `Get-FsDigest` runs the
+  bundled engine and returns typed result, entry and duplicate objects with
+  default table views. Paths resolve from the PowerShell location, several
+  `-Path` values form a batch, piped items are hashed one at a time, and
+  missing paths, unreadable files and looping links are non-terminating
+  errors. `Find-FsDigestDuplicate` lists the duplicate groups of a result, and
+  `Export-FsDigestReport` writes a result as `LegacyCsv` (the same bytes as the
+  engine's `csv-legacy`), `Csv` or `Json`. Every command has full help, and
+  `about_FsDigest` explains the digest rules. Not published yet.
 
 ## [0.1.0] - 2026-12-20
 

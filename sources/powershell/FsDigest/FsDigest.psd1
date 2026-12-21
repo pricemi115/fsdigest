@@ -12,7 +12,7 @@
     Description           = 'Content digests for files and folders, computed by the bundled fsdigest engine. Names and folder structure never change a digest, so a renamed or moved copy hashes the same.'
     PowerShellVersion     = '5.1'
     CompatiblePSEditions  = @('Desktop', 'Core')
-    FunctionsToExport     = @('Get-FsDigest')
+    FunctionsToExport     = @('Get-FsDigest', 'Find-FsDigestDuplicate', 'Export-FsDigestReport')
     CmdletsToExport       = @()
     VariablesToExport     = @()
     AliasesToExport       = @()
