@@ -2,6 +2,7 @@
 
 //! End-to-end tests that run the built `fsdigest` binary.
 
+#[cfg(unix)]
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
@@ -202,13 +203,17 @@ fn pipe_is_skipped_quietly() {
 }
 
 /// A batch lists each element with its full path in the default listing.
+///
+/// The listing always separates path parts with `/`, so the expected text is
+/// written that way on Windows too.
 #[test]
 fn batch_listing_shows_full_element_paths() {
     let one = sample().join("folder-c");
     let two = sample().join("folder-a/folder-b/bacon_ipsum.txt");
     let text = stdout(&fsdigest(&[one.to_str().unwrap(), two.to_str().unwrap()]));
-    assert!(text.contains(&format!("{}/", one.display())), "{text}");
-    assert!(text.contains(&two.display().to_string()), "{text}");
+    let shown = |path: &Path| path.display().to_string().replace('\\', "/");
+    assert!(text.contains(&format!("{}/", shown(&one))), "{text}");
+    assert!(text.contains(&shown(&two)), "{text}");
 }
 
 /// A tree over `--max-nodes` is refused before any hashing, with the

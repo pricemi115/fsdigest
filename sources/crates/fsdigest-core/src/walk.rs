@@ -22,6 +22,8 @@ use crate::tree::{Options, Tree};
 enum DirId {
     /// The device and inode numbers, which the system answers from the folder
     /// itself. Cheap whatever the depth, and it also sees through bind mounts.
+    /// Only Unix has such numbers.
+    #[cfg(unix)]
     Inode(u64, u64),
     /// The folder's real path, for systems or file systems with no usable inode.
     Path(PathBuf),
@@ -502,11 +504,11 @@ mod tests {
     /// * `name` (`&str`): the entry name.
     ///
     /// # Returns
-    /// `String`: the normalized joined path.
+    /// `String`: the normalized joined path, written with `/` even on Windows.
     fn joined(parent: &str, name: &str) -> String {
         join_display(Path::new(parent), OsStr::new(name))
             .to_string_lossy()
-            .into_owned()
+            .replace('\\', "/")
     }
 
     /// Writes files into a temporary folder.
@@ -532,7 +534,8 @@ mod tests {
     /// * `tree` (`&Tree`): the tree.
     ///
     /// # Returns
-    /// `Vec<String>`: pre-order paths with the root prefix removed.
+    /// `Vec<String>`: pre-order paths with the root prefix removed, written
+    /// with `/` even on Windows.
     fn relative_paths(tree: &Tree) -> Vec<String> {
         let root = tree.root().path.clone();
         tree.entries()
@@ -542,7 +545,7 @@ mod tests {
                     .strip_prefix(&root)
                     .unwrap()
                     .to_string_lossy()
-                    .into_owned()
+                    .replace('\\', "/")
             })
             .collect()
     }

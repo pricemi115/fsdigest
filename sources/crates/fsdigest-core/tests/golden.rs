@@ -202,7 +202,7 @@ fn run_case(
                     (
                         tag.to_string(),
                         u64::from(n.depth),
-                        n.path.to_string_lossy().into_owned(),
+                        n.display_path(),
                         n.digest.as_ref().map(ToString::to_string),
                     )
                 })
@@ -261,10 +261,7 @@ fn run_case(
         {
             for (path, wanted) in statuses {
                 let wanted = wanted.as_str().unwrap();
-                match tree
-                    .entries()
-                    .find(|n| n.path.to_string_lossy() == path.as_str())
-                {
+                match tree.entries().find(|n| n.display_path() == path.as_str()) {
                     Some(node) if status_matches(wanted, &node.status) => {}
                     Some(node) => failures.push(format!(
                         "{label}: {path} is {}, expected {wanted}",

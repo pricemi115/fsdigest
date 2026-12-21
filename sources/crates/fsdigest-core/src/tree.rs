@@ -394,7 +394,7 @@ mod tests {
             .unwrap();
         let (a, b) = (sha256("alpha"), sha256("bravo"));
         assert_eq!(digest, combine(Algorithm::Sha256, [Some(&a), Some(&b)]));
-        let root = dir.path().to_string_lossy();
+        let root = dir.path().to_string_lossy().replace('\\', "/");
         let expected = format!(
             "(D);>{root};{}\n(D);> {root}/empty;undefined\n(F);> {root}/a.txt;{a}\n(F);> {root}/b.txt;{b}\n",
             digest.unwrap()
