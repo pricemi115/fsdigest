@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- A `versions` workflow checks every version and runs the `sync-version`
+  tests, and the Rust, Node and PowerShell workflows wait for it. An optional
+  pre-commit hook (`tools/install-git-hooks`) runs the same check locally.
 - `tools/sync-version` also stamps and checks `Cargo.lock`, the npm lockfile
   and the generated Node loader, so a version bump can no longer leave them behind.
 

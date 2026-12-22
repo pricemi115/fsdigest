@@ -16,24 +16,12 @@ permissions:
 
 jobs:
   versions:
-    name: versions
-    runs-on: ubuntu-latest
-    defaults:
-      run:
-        shell: bash
-        working-directory: sources
-    steps:
-      # actions/checkout v7.0.1
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          persist-credentials: false
-      - name: Versions and license copies agree
-        run: ./tools/sync-version --check
-      - name: sync-version tests
-        run: sh tools/tests/sync-version.test.sh
+    name: versions (rust)
+    uses: ./.github/workflows/versions.yml
 
   checks:
     name: ${{ matrix.os }}
+    needs: versions
     runs-on: ${{ matrix.os }}
     continue-on-error: ${{ matrix.os == 'windows-latest' }}
     strategy:

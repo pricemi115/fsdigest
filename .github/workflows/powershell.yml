@@ -27,8 +27,13 @@ permissions:
   contents: read
 
 jobs:
+  versions:
+    name: versions (powershell)
+    uses: ./.github/workflows/versions.yml
+
   engine:
     name: engine (${{ matrix.rid }})
+    needs: versions
     runs-on: ${{ matrix.os }}
     continue-on-error: ${{ matrix.os == 'windows-latest' }}
     strategy:

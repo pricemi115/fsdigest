@@ -27,6 +27,14 @@ The tool has its own tests:
 sources/tools/tests/sync-version.test.sh
 ```
 
+CI runs the check and these tests first (`.github/workflows/versions.yml`), and the Rust, Node and PowerShell workflows wait for it, so a forgotten bump fails fast. To catch it before you push, install the optional pre-commit hook, which runs `sync-version --check` and stops the commit on a mismatch:
+
+```bash
+sources/tools/install-git-hooks
+```
+
+It links the hook into `.git/hooks` rather than setting `core.hooksPath`, because Git LFS keeps its own hooks there, and it stops if `core.hooksPath` is already set. It never replaces a hook it did not install. It works on macOS and Linux. The hook checks the files on disk, not what is staged, so CI remains the final check. Its tests are `sources/tools/tests/git-hooks.test.sh`; to remove the hook, delete `.git/hooks/pre-commit`.
+
 `THIRD-PARTY-NOTICES` lists the open-source crates that end up in the shipped programs, with their license texts. Regenerate it after any change to the dependencies (build once first, so the crates are in Cargo's cache), and check it with:
 
 ```bash

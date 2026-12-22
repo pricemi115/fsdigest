@@ -1,0 +1,30 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+#
+# Checks that every manifest, lockfile and license copy agrees with the VERSION
+# file, and runs the tests of the tools that do the checking. Other workflows
+# call this one and wait for it, so a forgotten version bump fails first and
+# fast. It only checks: nothing here rewrites a file.
+
+name: Versions
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  versions:
+    name: versions
+    runs-on: ubuntu-latest
+    steps:
+      # actions/checkout v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Versions and license copies agree
+        run: ./sources/tools/sync-version --check
+      - name: sync-version tests
+        run: sh sources/tools/tests/sync-version.test.sh
+      - name: Git hook tests
+        run: sh sources/tools/tests/git-hooks.test.sh

@@ -38,8 +38,13 @@ permissions:
   contents: read
 
 jobs:
+  versions:
+    name: versions (node)
+    uses: ./.github/workflows/versions.yml
+
   build:
     name: build and test (${{ matrix.target }})
+    needs: versions
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false

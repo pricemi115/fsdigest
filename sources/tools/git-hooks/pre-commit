@@ -1,0 +1,10 @@
+#!/bin/sh
+# SPDX-License-Identifier: MIT OR Apache-2.0
+#
+# Stops a commit when a manifest, lockfile or license copy disagrees with the
+# VERSION file. Install it with tools/install-git-hooks. It only checks; run
+# tools/sync-version yourself to fix a mismatch. It reads the files on disk,
+# not what is staged, so CI is still the final word.
+
+root=$(git rev-parse --show-toplevel) || exit 1
+exec "$root/sources/tools/sync-version" --check > /dev/null

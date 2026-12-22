@@ -1,0 +1,58 @@
+#!/bin/sh
+# SPDX-License-Identifier: MIT OR Apache-2.0
+#
+# Installs the repository's git hooks by linking them into this repository's
+# hooks folder. Today that is one hook, pre-commit, which runs
+# `sync-version --check`.
+#
+# It links into the hooks folder instead of setting core.hooksPath, because
+# Git LFS keeps its own hooks there and a different hooks path would stop them
+# running. It stops without installing if core.hooksPath is already set, since
+# the link would then land in a folder other repositories may share. It
+# re-points a link left by another checkout of this repository, and never
+# replaces a hook it did not install. For macOS and Linux.
+#
+# Usage:
+#   install-git-hooks
+#
+# To remove the hook, delete .git/hooks/pre-commit.
+
+set -eu
+
+root=$(cd "$(dirname "$0")/../.." && pwd)
+source_hook="$root/sources/tools/git-hooks/pre-commit"
+
+if configured=$(git -C "$root" config --get core.hooksPath) && [ -n "$configured" ]; then
+    echo "install-git-hooks: core.hooksPath is set to '$configured'; linking there could affect other repositories, so nothing was installed" >&2
+    exit 1
+fi
+
+hooks=$(git -C "$root" rev-parse --git-path hooks)
+case "$hooks" in
+    /*) ;;
+    *) hooks="$root/$hooks" ;;
+esac
+target="$hooks/pre-commit"
+
+if [ -L "$target" ] && [ "$(readlink "$target")" = "$source_hook" ]; then
+    echo "pre-commit: already installed"
+    exit 0
+fi
+if [ -L "$target" ]; then
+    case "$(readlink "$target")" in
+        */sources/tools/git-hooks/pre-commit)
+            rm "$target"
+            ln -s "$source_hook" "$target"
+            echo "pre-commit: re-linked ($target)"
+            exit 0
+            ;;
+    esac
+fi
+if [ -e "$target" ] || [ -L "$target" ]; then
+    echo "install-git-hooks: $target already exists and was not installed by this tool; not replacing it" >&2
+    exit 1
+fi
+
+mkdir -p "$hooks"
+ln -s "$source_hook" "$target"
+echo "pre-commit: installed ($target)"
