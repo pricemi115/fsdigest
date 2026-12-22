@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The PowerShell workflow also tests on Windows 11 Arm under Windows PowerShell
+  5.1 and PowerShell 7, the first time the `win-arm64` engine runs, and each
+  smoke test checks that the module chose the engine for the machine it runs on.
 - A `versions` workflow checks every version and runs the `sync-version`
   tests, and the Rust, Node and PowerShell workflows wait for it. An optional
   pre-commit hook (`tools/install-git-hooks`) runs the same check locally.

@@ -374,15 +374,15 @@ Describe 'Get-FsDigest paths' {
         $problems[0].FullyQualifiedErrorId | Should -BeLike 'FsDigest.not_found,*'
     }
 
-    It 'takes -LiteralPath exactly, brackets and all' -Skip:$onWindows {
-        New-Item -ItemType Directory -Path (Join-Path $script:Work 'odd[1]') | Out-Null
+    It 'takes -LiteralPath exactly, brackets and all' {
+        [System.IO.Directory]::CreateDirectory((Join-Path $script:Work 'odd[1]')) | Out-Null
         [System.IO.File]::WriteAllText((Join-Path (Join-Path $script:Work 'odd[1]') 'f.txt'), 'x')
         (Get-FsDigest -LiteralPath 'odd[1]').Files | Should -Be 1
         { Get-FsDigest -Path 'odd[1]' -ErrorAction Stop } | Should -Throw
     }
 
-    It 'unescapes a bracket written with a backtick in -Path' -Skip:$onWindows {
-        New-Item -ItemType Directory -Path (Join-Path $script:Work 'esc[2]') | Out-Null
+    It 'unescapes a bracket written with a backtick in -Path' {
+        [System.IO.Directory]::CreateDirectory((Join-Path $script:Work 'esc[2]')) | Out-Null
         [System.IO.File]::WriteAllText((Join-Path (Join-Path $script:Work 'esc[2]') 'f.txt'), 'x')
         (Get-FsDigest -Path 'esc`[2`]').Files | Should -Be 1
     }

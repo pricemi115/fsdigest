@@ -6,8 +6,9 @@
 # with tools/stage-powershell.ps1, and imports that module on Windows and macOS
 # to hash a known folder.
 #
-# The suites run on Windows under Windows PowerShell 5.1 and under the
-# PowerShell 7 that the runner provides, and on macOS under PowerShell 7. The
+# The suites run on Windows x64 and Windows 11 Arm under Windows PowerShell 5.1
+# and under the PowerShell 7 that the runner provides, and on macOS under
+# PowerShell 7. The Arm legs are the only place the win-arm64 engine runs.
 # Every leg must pass; a failure on any platform fails the run.
 #
 # Nothing is published from here. The staged module is kept as an artifact.
@@ -99,6 +100,18 @@ jobs:
             file: fsdigest.exe
             shell: pwsh
             args: ''
+          - name: Windows PowerShell 5.1 (Arm64)
+            os: windows-11-arm
+            rid: win-arm64
+            file: fsdigest.exe
+            shell: powershell
+            args: -SkipLint
+          - name: Windows PowerShell 7 (Arm64)
+            os: windows-11-arm
+            rid: win-arm64
+            file: fsdigest.exe
+            shell: pwsh
+            args: ''
           - name: macOS PowerShell 7
             os: macos-latest
             rid: osx-arm64
@@ -181,6 +194,12 @@ jobs:
           - name: Windows PowerShell 7
             os: windows-latest
             shell: pwsh
+          - name: Windows PowerShell 5.1 (Arm64)
+            os: windows-11-arm
+            shell: powershell
+          - name: Windows PowerShell 7 (Arm64)
+            os: windows-11-arm
+            shell: pwsh
           - name: macOS PowerShell 7
             os: macos-latest
             shell: pwsh
@@ -198,6 +217,12 @@ jobs:
         run: |
           $PSVersionTable.PSVersion
           Import-Module ./module/FsDigest/FsDigest.psd1 -ErrorAction Stop
+          $engine = & (Get-Module FsDigest) { Resolve-FsDigestCli }
+          $engine
+          $arch = [System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture.ToString().ToLowerInvariant()
+          if ($engine -notmatch "-$arch[\\/]") {
+              throw "Expected an engine folder for $arch but the module chose $engine"
+          }
           $result = Get-FsDigest -Path ./sources/fixtures/trees/sample
           $expected = 'DDFD566C785BC239259C1371D4FD88F4CABFE601E1D89B23156410BD13051F8F'
           if ($result.Digest -ne $expected) {
