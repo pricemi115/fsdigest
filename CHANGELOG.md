@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The Node workflow's stage run takes an optional `only` list, so a partial run
+  can stage just the packages still missing instead of failing on the ones
+  already staged, and it prints the tail of npm's debug log when staging fails.
 - The PowerShell workflow also tests on Windows 11 Arm under Windows PowerShell
   5.1 and PowerShell 7, the first time the `win-arm64` engine runs, and each
   smoke test checks that the module chose the engine for the machine it runs on.
