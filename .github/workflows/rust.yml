@@ -1,8 +1,7 @@
 # SPDX-License-Identifier: MIT OR Apache-2.0
 #
-# Builds and tests the Rust workspace on macOS, Windows and Linux.
-# Windows has not been checked by hand yet, so a Windows failure is reported
-# but does not fail the run.
+# Builds and tests the Rust workspace on macOS, Windows and Linux. Every
+# platform must pass.
 
 name: Rust
 
@@ -27,7 +26,6 @@ jobs:
     name: ${{ matrix.os }}
     needs: versions
     runs-on: ${{ matrix.os }}
-    continue-on-error: ${{ matrix.os == 'windows-latest' }}
     strategy:
       fail-fast: false
       matrix:

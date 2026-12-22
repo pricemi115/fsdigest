@@ -8,10 +8,7 @@
 #
 # The suites run on Windows under Windows PowerShell 5.1 and under the
 # PowerShell 7 that the runner provides, and on macOS under PowerShell 7. The
-# Windows engine builds and test legs have not been run before, so a test-leg
-# failure is reported but does not fail the run; remove `continue-on-error`
-# once they pass. The assembly job needs all four engines, so a missing engine
-# does fail the run.
+# Every leg must pass; a failure on any platform fails the run.
 #
 # Nothing is published from here. The staged module is kept as an artifact.
 
@@ -39,7 +36,6 @@ jobs:
     name: engine (${{ matrix.rid }})
     needs: versions
     runs-on: ${{ matrix.os }}
-    continue-on-error: ${{ matrix.os == 'windows-latest' }}
     strategy:
       fail-fast: false
       matrix:
@@ -84,7 +80,6 @@ jobs:
     name: test (${{ matrix.name }})
     needs: engine
     runs-on: ${{ matrix.os }}
-    continue-on-error: ${{ matrix.os == 'windows-latest' }}
     defaults:
       run:
         shell: ${{ matrix.shell }}
@@ -173,7 +168,6 @@ jobs:
     name: staged module (${{ matrix.name }})
     needs: stage
     runs-on: ${{ matrix.os }}
-    continue-on-error: ${{ matrix.os == 'windows-latest' }}
     defaults:
       run:
         shell: ${{ matrix.shell }}
