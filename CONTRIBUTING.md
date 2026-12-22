@@ -19,7 +19,7 @@ sources/tools/sync-version
 sources/tools/sync-version --check
 ```
 
-The same tool keeps the `LICENSE-MIT`, `LICENSE-APACHE` and `NOTICE` copies inside each crate folder identical to the root files, since a published crate can only contain files from its own folder. It also stamps the `fsdigest-core` dependency version in `sources/Cargo.toml`.
+The same tool keeps the `LICENSE-MIT`, `LICENSE-APACHE` and `NOTICE` copies inside each crate folder identical to the root files, since a published crate can only contain files from its own folder. It also stamps the `fsdigest-core` dependency version in `sources/Cargo.toml`, both versions in `sources/bindings/node/package-lock.json`, every version check in the napi-generated `sources/bindings/node/index.js`, and the workspace packages' versions in `sources/Cargo.lock` (registry packages are never touched).
 
 The tool has its own tests:
 

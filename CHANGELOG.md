@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- `tools/sync-version` also stamps and checks `Cargo.lock`, the npm lockfile
+  and the generated Node loader, so a version bump can no longer leave them behind.
+
 ## [0.1.1] - 2026-12-22
 
 ### Changed

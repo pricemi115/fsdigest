@@ -59,6 +59,12 @@ EOF
     for file in LICENSE-MIT LICENSE-APACHE NOTICE THIRD-PARTY-NOTICES; do
         cp "$work/tree/$file" "$work/tree/sources/bindings/node/$file"
     done
+    printf '{\n  "name": "demo",\n  "version": "%s",\n  "lockfileVersion": 3,\n  "packages": {\n    "": {\n      "name": "demo",\n      "version": "%s",\n      "devDependencies": {\n        "x": "^9.9.9"\n      }\n    },\n    "node_modules/x": {\n      "version": "9.9.9",\n      "dev": true\n    }\n  }\n}\n' "$2" "$2" \
+        > "$work/tree/sources/bindings/node/package-lock.json"
+    printf "if (__napiStripBuildMetadata(v) !== '%s' && process.env.CHECK) {\n  throw new Error(\`mismatch, expected %s but got \${v}.\`)\n}\nif (__napiStripBuildMetadata(w) !== '%s') {\n  throw new Error(\`mismatch, expected %s but got \${w}.\`)\n}\nconst other = '9.9.9'\n" "$2" "$2" "$2" "$2" \
+        > "$work/tree/sources/bindings/node/index.js"
+    printf '# generated\nversion = 4\n\n[[package]]\nname = "other"\nversion = "9.9.9"\nsource = "registry+https://example.test/index"\nchecksum = "abc"\n\n[[package]]\nname = "demo"\nversion = "%s"\ndependencies = [\n "other",\n]\n\n[[package]]\nname = "demo-core"\nversion = "%s"\n\n[[patch.unused]]\nname = "unused"\nversion = "7.7.7"\n' "$2" "$2" \
+        > "$work/tree/sources/Cargo.lock"
     mkdir -p "$work/tree/sources/powershell/FsDigest"
     printf "@{\n    RootModule        = 'Demo.psm1'\n    ModuleVersion     = '%s'\n    PowerShellVersion = '5.1'\n}\n" "$2" \
         > "$work/tree/sources/powershell/FsDigest/FsDigest.psd1"
@@ -205,6 +211,148 @@ report "fails with exit 2 when VERSION is missing" $?
 "$tool" --bogus > /dev/null 2>&1
 [ $? -eq 2 ]
 report "rejects an unknown option" $?
+
+make_tree "0.2.0" "0.1.0"
+"$tool" > /dev/null 2>&1
+lock="$work/tree/sources/bindings/node/package-lock.json"
+grep -q '^  "version": "0.2.0",$' "$lock" \
+    && grep -q '^      "version": "0.2.0",$' "$lock" \
+    && grep -q '^      "version": "9.9.9",$' "$lock" \
+    && grep -q '"x": "^9.9.9"' "$lock"
+report "sync stamps both lockfile versions and no dependency entry" $?
+
+make_tree "0.1.0" "0.1.0"
+sed 's/^  "version": "0.1.0",$/  "version": "0.0.9",/' "$lock" > "$work/edit" && cp "$work/edit" "$lock"
+"$tool" --check > /dev/null 2>&1
+[ $? -eq 1 ]
+report "check fails when the lockfile's top-level version lags" $?
+
+make_tree "0.1.0" "0.1.0"
+sed 's/^      "version": "0.1.0",$/      "version": "0.0.9",/' "$lock" > "$work/edit" && cp "$work/edit" "$lock"
+"$tool" --check > /dev/null 2>&1
+[ $? -eq 1 ]
+report "check fails when only the lockfile's root package version lags" $?
+
+make_tree "0.1.0" "0.1.0"
+printf '{\n  "name": "demo",\n  "lockfileVersion": 3\n}\n' > "$lock"
+"$tool" --check > /dev/null 2>&1
+[ $? -eq 1 ]
+report "check fails when the lockfile has no readable version" $?
+
+make_tree "0.1.0" "0.1.0"
+rm "$lock"
+"$tool" --check > /dev/null 2>&1
+report "check passes when the package has no lockfile" $?
+
+make_tree "0.2.0" "0.1.0"
+index="$work/tree/sources/bindings/node/index.js"
+"$tool" > /dev/null 2>&1
+[ "$(grep -c "!== '0.2.0'" "$index")" -eq 2 ] \
+    && [ "$(grep -c 'expected 0.2.0 but got' "$index")" -eq 2 ] \
+    && grep -q "^const other = '9.9.9'$" "$index"
+report "sync stamps every version in index.js and nothing else" $?
+"$tool" --check > /dev/null 2>&1
+report "check passes after index.js is stamped" $?
+
+make_tree "0.1.0" "0.1.0"
+sed "s/expected 0.1.0 but got/expected 0.0.9 but got/" "$index" > "$work/edit" && cp "$work/edit" "$index"
+"$tool" --check > /dev/null 2>&1
+[ $? -eq 1 ]
+report "check fails when one message in index.js lags" $?
+
+make_tree "0.1.0" "0.1.0"
+sed "s/!== '0.1.0'/!== '0.0.9'/" "$index" > "$work/edit" && cp "$work/edit" "$index"
+"$tool" --check > /dev/null 2>&1
+[ $? -eq 1 ]
+report "check fails when index.js disagrees with VERSION" $?
+"$tool" > /dev/null 2>&1 && "$tool" --check > /dev/null 2>&1
+report "sync brings a mixed index.js back to VERSION" $?
+
+make_tree "0.1.0" "0.1.0"
+printf 'module.exports = {}\n' > "$index"
+"$tool" --check > /dev/null 2>&1
+[ $? -eq 1 ]
+report "check fails when index.js has no version to check" $?
+
+make_tree "0.1.0" "0.1.0"
+sed "s/!== '0.1.0'/!= '0.1.0'/" "$index" > "$work/edit" && cp "$work/edit" "$index"
+"$tool" --check > /dev/null 2>&1
+[ $? -eq 1 ]
+report "check fails when index.js has messages but no recognisable version check" $?
+
+make_tree "0.2.0" "0.1.0"
+printf 'throw new Error(`expected string but got ${t}`)\n' >> "$index"
+"$tool" > /dev/null 2>&1
+grep -q 'expected string but got' "$index"
+report "sync leaves an unrelated 'expected ... but got' message in index.js alone" $?
+
+make_tree "0.1.0" "0.1.0"
+sed "s/expected 0.1.0 but got/expect 0.1.0 but got/" "$index" > "$work/edit" && cp "$work/edit" "$index"
+"$tool" --check > /dev/null 2>&1
+[ $? -eq 1 ]
+report "check fails when index.js has checks but no recognisable message" $?
+
+make_tree "0.2.0" "0.2.0"
+sed "s/expected 0.2.0 but got/expected 0.2.0-beta.1 but got/" "$index" > "$work/edit" && cp "$work/edit" "$index"
+"$tool" --check > /dev/null 2>&1
+[ $? -eq 1 ]
+report "check fails when a message in index.js names a pre-release version" $?
+
+make_tree "0.1.0" "0.1.0"
+printf '{\n  "name": "demo",\n  "version": "0.1.0",\n  "packages": {\n    "": {\n      "name": "demo"\n    },\n    "node_modules/x": {\n      "version": "9.9.9"\n    }\n  }\n}\n' > "$lock"
+"$tool" --check > /dev/null 2>&1
+[ $? -eq 1 ]
+report "check fails when only a dependency in the lockfile has a version" $?
+"$tool" > /dev/null 2>&1
+[ $? -eq 1 ] && grep -q '^      "version": "9.9.9"$' "$lock"
+report "sync does not stamp a dependency's version into the lockfile" $?
+
+make_tree "0.2.0" "0.1.0"
+before=$(cksum "$lock" "$index")
+"$tool" --check > /dev/null 2>&1
+after=$(cksum "$lock" "$index")
+[ "$before" = "$after" ]
+report "check leaves the lockfile and index.js untouched" $?
+
+make_tree "0.1.0" "0.1.0"
+rm "$index"
+"$tool" --check > /dev/null 2>&1
+report "check passes when the package has no index.js" $?
+
+make_tree "0.2.0" "0.1.0"
+cargolock="$work/tree/sources/Cargo.lock"
+"$tool" > /dev/null 2>&1
+[ "$(grep -c '^version = "0.2.0"$' "$cargolock")" -eq 2 ] \
+    && grep -q '^version = "9.9.9"$' "$cargolock" \
+    && grep -q '^version = "7.7.7"$' "$cargolock" \
+    && grep -q '^version = 4$' "$cargolock" \
+    && grep -q '^source = "registry+https://example.test/index"$' "$cargolock"
+report "sync stamps the workspace packages in Cargo.lock and no registry package" $?
+"$tool" --check > /dev/null 2>&1
+report "check passes after Cargo.lock is stamped" $?
+
+make_tree "0.2.0" "0.2.0"
+sed '/^name = "demo-core"$/{n;s/0.2.0/0.1.0/;}' "$cargolock" > "$work/edit" && cp "$work/edit" "$cargolock"
+"$tool" --check > /dev/null 2>&1
+[ $? -eq 1 ]
+report "check fails when one workspace package in Cargo.lock lags" $?
+
+make_tree "0.2.0" "0.1.0"
+before=$(cksum "$cargolock")
+"$tool" --check > /dev/null 2>&1
+[ "$before" = "$(cksum "$cargolock")" ]
+report "check leaves Cargo.lock untouched" $?
+
+make_tree "0.1.0" "0.1.0"
+printf 'version = 4\n\n[[package]]\nname = "other"\nversion = "9.9.9"\nsource = "registry+https://example.test/index"\n' > "$cargolock"
+"$tool" --check > /dev/null 2>&1
+[ $? -eq 1 ]
+report "check fails when Cargo.lock has no workspace package" $?
+
+make_tree "0.1.0" "0.1.0"
+rm "$cargolock"
+"$tool" --check > /dev/null 2>&1
+report "check passes when there is no Cargo.lock" $?
 
 if [ "$failures" -ne 0 ]; then
     echo "$failures test(s) failed"

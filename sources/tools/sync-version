@@ -1,10 +1,11 @@
 #!/bin/sh
 # SPDX-License-Identifier: MIT OR Apache-2.0
 #
-# Keeps every manifest's version (Cargo workspace, npm package and PowerShell
-# module) equal to the single source of truth, the VERSION file at the
-# repository root, and keeps each crate's and the npm package's copies of the
-# license and notice files identical to the ones at the repository root.
+# Keeps every manifest's version (Cargo workspace and its lockfile, npm package
+# and its lockfile, the generated Node loader, and the PowerShell module) equal
+# to the single source of truth, the VERSION file at the repository root, and
+# keeps each crate's and the npm package's copies of the license and notice
+# files identical to the ones at the repository root.
 #
 # Usage:
 #   sync-version           rewrite each manifest to match VERSION and copy the
@@ -98,6 +99,115 @@ write_npm_version() {
     file="$root/sources/bindings/node/package.json"
     tmp=$(mktemp)
     sed 's/^  "version": "[^"]*",$/  "version": "'"$1"'",/' "$file" > "$tmp"
+    cat "$tmp" > "$file"
+    rm -f "$tmp"
+}
+
+# Prints the distinct versions Cargo.lock records for the workspace's own
+# packages.
+# Arguments: none.
+# Returns: prints each distinct version, one per line. A workspace package is a
+#   `[[package]]` entry with no `source` line; registry and git packages have
+#   one and are ignored. The tool assumes the workspace's own crates are the
+#   only path packages. Prints nothing if there is none.
+current_cargo_lock_versions() {
+    awk 'function flush() {
+             if (inpkg && !hassource && ver != "") print ver
+         }
+         /^\[\[package\]\]$/ { flush(); inpkg = 1; hassource = 0; ver = ""; next }
+         inpkg && /^\[/ { flush(); inpkg = 0 }
+         inpkg && /^version = "/ { ver = $0; sub(/^version = "/, "", ver); sub(/".*$/, "", ver) }
+         inpkg && /^source = / { hassource = 1 }
+         END { flush() }' "$root/sources/Cargo.lock" | sort -u
+}
+
+# Rewrites the version of every workspace package in Cargo.lock.
+# Arguments: $1 (string) the new version.
+# Returns: nothing; edits sources/Cargo.lock in place. Only `[[package]]`
+#   entries with no `source` line change, which assumes the workspace's own
+#   crates are the only path packages.
+write_cargo_lock_version() {
+    file="$root/sources/Cargo.lock"
+    tmp=$(mktemp)
+    awk -v v="$1" 'function flush(   i, line) {
+                       for (i = 1; i <= n; i++) {
+                           line = buf[i]
+                           if (!hassource && line ~ /^version = "/) line = "version = \"" v "\""
+                           print line
+                       }
+                       n = 0
+                   }
+                   /^\[\[package\]\]$/ { flush(); inpkg = 1; hassource = 0; buf[++n] = $0; next }
+                   inpkg && /^\[/ { flush(); inpkg = 0 }
+                   !inpkg { print; next }
+                   { if ($0 ~ /^source = /) hassource = 1; buf[++n] = $0 }
+                   END { flush() }' "$file" > "$tmp"
+    cat "$tmp" > "$file"
+    rm -f "$tmp"
+}
+
+# Prints the two versions recorded in the npm lockfile.
+# Arguments: none.
+# Returns: prints two lines: the lockfile's own top-level `version`, then the
+#   `version` of the root package (the `""` entry under `packages`). A line is
+#   empty when that version cannot be found. Dependency entries are ignored.
+current_lock_versions() {
+    awk 'function quoted(line) {
+             sub(/^ *"version": "/, "", line)
+             sub(/".*$/, "", line)
+             return line
+         }
+         /^  "version": "/ && top == "" { top = quoted($0) }
+         /^    "": [{]$/ { inroot = 1; next }
+         /^    "[^"]/ { inroot = 0 }
+         inroot && /^      "version": "/ && root == "" { root = quoted($0) }
+         END { print top; print root }' "$root/sources/bindings/node/package-lock.json"
+}
+
+# Rewrites both versions in the npm lockfile.
+# Arguments: $1 (string) the new version.
+# Returns: nothing; edits sources/bindings/node/package-lock.json in place.
+write_lock_version() {
+    file="$root/sources/bindings/node/package-lock.json"
+    tmp=$(mktemp)
+    awk -v v="$1" 'function stamp(line) {
+                       sub(/"version": "[^"]*"/, "\"version\": \"" v "\"", line)
+                       return line
+                   }
+                   /^  "version": "/ && !top { top = 1; print stamp($0); next }
+                   /^    "": [{]$/ { inroot = 1; print; next }
+                   /^    "[^"]/ { inroot = 0 }
+                   inroot && /^      "version": "/ && !rootdone { rootdone = 1; print stamp($0); next }
+                   { print }' "$file" > "$tmp"
+    cat "$tmp" > "$file"
+    rm -f "$tmp"
+}
+
+# Prints the distinct versions of one kind in the generated Node loader.
+# Arguments: $1 (string) `checks` for the binding version comparisons, or
+#   `messages` for the mismatch error texts.
+# Returns: prints each distinct version of that kind, one per line; nothing if
+#   there is none.
+current_index_versions() {
+    file="$root/sources/bindings/node/index.js"
+    case "$1" in
+        checks)
+            sed -n "s/.*__napiStripBuildMetadata([A-Za-z_]*) !== '\([^']*\)'.*/\1/p" "$file" | sort -u
+            ;;
+        messages)
+            sed -n "s/.*expected \([0-9][^ ]*\) but got.*/\1/p" "$file" | sort -u
+            ;;
+    esac
+}
+
+# Rewrites every version in the generated Node loader's binding checks.
+# Arguments: $1 (string) the new version.
+# Returns: nothing; edits sources/bindings/node/index.js in place.
+write_index_version() {
+    file="$root/sources/bindings/node/index.js"
+    tmp=$(mktemp)
+    sed -e "s/\(__napiStripBuildMetadata([A-Za-z_]*) !== '\)[^']*'/\1$1'/" \
+        -e "s/expected [0-9][^ ]* but got/expected $1 but got/" "$file" > "$tmp"
     cat "$tmp" > "$file"
     rm -f "$tmp"
 }
@@ -225,6 +335,60 @@ if [ -f "$root/sources/bindings/node/package.json" ]; then
     else
         write_npm_version "$version"
         echo "sources/bindings/node/package.json: updated to $version"
+    fi
+fi
+
+cargo_lock_file="$root/sources/Cargo.lock"
+if [ -f "$cargo_lock_file" ]; then
+    found=$(current_cargo_lock_versions)
+    if [ -z "$found" ]; then
+        echo "sources/Cargo.lock: no workspace package found" >&2
+        status=1
+    elif [ "$found" = "$version" ]; then
+        echo "sources/Cargo.lock: $version (ok)"
+    elif [ "$mode" = check ]; then
+        echo "sources/Cargo.lock: has $(printf '%s' "$found" | tr '\n' ' ') but VERSION is $version" >&2
+        status=1
+    else
+        write_cargo_lock_version "$version"
+        echo "sources/Cargo.lock: updated to $version"
+    fi
+fi
+
+lock_file="$root/sources/bindings/node/package-lock.json"
+if [ -f "$lock_file" ]; then
+    lock_versions=$(current_lock_versions)
+    lock_top=$(printf '%s\n' "$lock_versions" | sed -n 1p)
+    lock_root=$(printf '%s\n' "$lock_versions" | sed -n 2p)
+    if [ -z "$lock_top" ] || [ -z "$lock_root" ]; then
+        echo "sources/bindings/node/package-lock.json: no readable version (top-level '${lock_top:-none}', root package '${lock_root:-none}')" >&2
+        status=1
+    elif [ "$lock_top" = "$version" ] && [ "$lock_root" = "$version" ]; then
+        echo "sources/bindings/node/package-lock.json: $version (ok)"
+    elif [ "$mode" = check ]; then
+        echo "sources/bindings/node/package-lock.json: has '$lock_top' and '$lock_root', VERSION is $version" >&2
+        status=1
+    else
+        write_lock_version "$version"
+        echo "sources/bindings/node/package-lock.json: updated to $version"
+    fi
+fi
+
+index_file="$root/sources/bindings/node/index.js"
+if [ -f "$index_file" ]; then
+    index_checks=$(current_index_versions checks)
+    index_messages=$(current_index_versions messages)
+    if [ -z "$index_checks" ] || [ -z "$index_messages" ]; then
+        echo "sources/bindings/node/index.js: no binding version check or mismatch message found" >&2
+        status=1
+    elif [ "$index_checks" = "$version" ] && [ "$index_messages" = "$version" ]; then
+        echo "sources/bindings/node/index.js: $version (ok)"
+    elif [ "$mode" = check ]; then
+        echo "sources/bindings/node/index.js: has $(printf '%s %s' "$index_checks" "$index_messages" | tr '\n' ' ') but VERSION is $version" >&2
+        status=1
+    else
+        write_index_version "$version"
+        echo "sources/bindings/node/index.js: updated to $version"
     fi
 fi
 
