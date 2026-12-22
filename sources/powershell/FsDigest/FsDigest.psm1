@@ -187,7 +187,17 @@ function ConvertTo-SafeText {
     if ([string]::IsNullOrEmpty($Text)) {
         return ''
     }
-    [regex]::Replace($Text, '[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]', { param($found) '\u{{{0:x}}}' -f [int][char]$found.Value })
+    $builder = [System.Text.StringBuilder]::new($Text.Length)
+    foreach ($char in $Text.ToCharArray()) {
+        $category = [char]::GetUnicodeCategory($char).ToString()
+        if ($category -in 'Control', 'Format', 'LineSeparator', 'ParagraphSeparator') {
+            [void]$builder.Append('\u{').Append(([int]$char).ToString('x')).Append('}')
+        }
+        else {
+            [void]$builder.Append($char)
+        }
+    }
+    $builder.ToString()
 }
 
 <#

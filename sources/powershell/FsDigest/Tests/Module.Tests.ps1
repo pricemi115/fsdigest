@@ -457,7 +457,7 @@ Describe 'Get-FsDigest paths' {
     }
 
     It 'reports a link to nowhere as FsDigest.io and keeps the pipeline going' -Skip:(-not (Test-CanSymlink)) {
-        New-Item -ItemType SymbolicLink -Path (Join-Path $script:Work 'dangling') -Target (Join-Path $script:Work 'nowhere') | Out-Null
+        New-TestSymlink -Path (Join-Path $script:Work 'dangling') -Target (Join-Path $script:Work 'nowhere')
         $results = @('dangling', 'sample/folder-a') | Get-FsDigest -ErrorVariable problems -ErrorAction SilentlyContinue
         @($results).Count | Should -Be 1
         $problems.Count | Should -Be 1
