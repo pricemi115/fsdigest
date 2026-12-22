@@ -17,8 +17,10 @@
 # depends on the platform packages by exact version, so approving it first
 # leaves installs without a binary. Staging a new name publishes a public
 # `0.0.0-stage` placeholder at once. A staged version holds its version number,
-# so after a failed or partial run reject the old stages (`npm stage reject`)
-# or bump the version before running again.
+# so after a partial run give `only` the packages that are still missing, or
+# reject the old stages (`npm stage reject`) or bump the version to start over.
+# When staging fails, the tail of npm's debug log is printed to show the
+# registry's answer.
 
 name: Node
 
@@ -33,6 +35,10 @@ on:
         type: choice
         options: [none, dry-run, stage]
         default: none
+      only:
+        description: Stage only these packages, space separated (darwin-arm64 linux-x64-gnu win32-x64-msvc main); empty means all
+        type: string
+        default: ''
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
@@ -136,8 +142,34 @@ jobs:
         env:
           NODE_AUTH_TOKEN: ${{ inputs.mode == 'stage' && secrets.NPM_TOKEN || '' }}
           NPM_FLAGS: ${{ inputs.mode == 'stage' && '--access public --provenance' || '--access public --dry-run' }}
+          ONLY: ${{ inputs.only }}
         run: |
-          for dir in npm/*/; do
-            (cd "$dir" && npm stage publish $NPM_FLAGS)
+          known=" main $(cd npm && ls -d */ | tr -d '/' | tr '\n' ' ')"
+          for name in $ONLY; do
+            case "$known" in
+              *" $name "*) ;;
+              *) echo "::error::unknown package '$name' in only; expected one of:$known"; exit 1 ;;
+            esac
           done
-          npm stage publish $NPM_FLAGS
+          wanted() { [ -z "$ONLY" ] || case " $ONLY " in *" $1 "*) return 0 ;; *) return 1 ;; esac; }
+          stage() {
+            npm stage publish $NPM_FLAGS && return 0
+            status=$?
+            echo "::group::tail of npm's debug log"
+            tail -n 80 ~/.npm/_logs/*-debug-0.log || true
+            echo "::endgroup::"
+            return "$status"
+          }
+          for dir in npm/*/; do
+            name=$(basename "$dir")
+            if wanted "$name"; then
+              (cd "$dir" && stage)
+            else
+              echo "skipping $name"
+            fi
+          done
+          if wanted main; then
+            stage
+          else
+            echo "skipping main"
+          fi
