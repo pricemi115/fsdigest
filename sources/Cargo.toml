@@ -9,11 +9,11 @@ resolver = "3"
 members = ["crates/fsdigest-core", "crates/fsdigest-cli", "crates/fsdigest-node"]
 
 [workspace.package]
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 rust-version = "1.88"
 license = "MIT OR Apache-2.0"
 repository = "https://github.com/pricemi115/fsdigest"
 
 [workspace.dependencies]
-fsdigest-core = { path = "crates/fsdigest-core", version = "0.1.0" }
+fsdigest-core = { path = "crates/fsdigest-core", version = "0.1.1" }

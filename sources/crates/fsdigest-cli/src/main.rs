@@ -205,12 +205,14 @@ fn execute(request: &Run) -> u8 {
     let mut tree = match built {
         Ok(tree) => tree,
         Err(error) => {
-            let path = error.path().map(|p| p.to_string_lossy().into_owned());
-            let mut message = error.to_string();
-            if matches!(error, Error::TooLarge { .. }) {
-                message.push_str("; raise the limit with --max-nodes <n>, or use 0 for none");
+            for cause in error.causes() {
+                let path = cause.path().map(|p| p.to_string_lossy().into_owned());
+                let mut message = cause.to_string();
+                if matches!(cause, Error::TooLarge { .. }) {
+                    message.push_str("; raise the limit with --max-nodes <n>, or use 0 for none");
+                }
+                report_error(request.format, cause.code(), &message, path.as_deref());
             }
-            report_error(request.format, error.code(), &message, path.as_deref());
             return 2;
         }
     };

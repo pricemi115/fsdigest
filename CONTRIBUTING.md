@@ -19,13 +19,21 @@ sources/tools/sync-version
 sources/tools/sync-version --check
 ```
 
-The same tool keeps the `LICENSE-MIT`, `LICENSE-APACHE` and `NOTICE` copies inside each crate folder identical to the root files, since a published crate can only contain files from its own folder. It also stamps the `fsdigest-core` dependency version in `sources/Cargo.toml`.
+The same tool keeps the `LICENSE-MIT`, `LICENSE-APACHE` and `NOTICE` copies inside each crate folder identical to the root files, since a published crate can only contain files from its own folder. It also stamps the `fsdigest-core` dependency version in `sources/Cargo.toml`, both versions in `sources/bindings/node/package-lock.json`, every version check in the napi-generated `sources/bindings/node/index.js`, and the workspace packages' versions in `sources/Cargo.lock` (registry packages are never touched).
 
 The tool has its own tests:
 
 ```bash
 sources/tools/tests/sync-version.test.sh
 ```
+
+CI runs the check and these tests first (`.github/workflows/versions.yml`), and the Rust, Node and PowerShell workflows wait for it, so a forgotten bump fails fast. To catch it before you push, install the optional pre-commit hook, which runs `sync-version --check` and stops the commit on a mismatch:
+
+```bash
+sources/tools/install-git-hooks
+```
+
+It links the hook into `.git/hooks` rather than setting `core.hooksPath`, because Git LFS keeps its own hooks there, and it stops if `core.hooksPath` is already set. It never replaces a hook it did not install. It works on macOS and Linux. The hook checks the files on disk, not what is staged, so CI remains the final check. Its tests are `sources/tools/tests/git-hooks.test.sh`; to remove the hook, delete `.git/hooks/pre-commit`.
 
 `THIRD-PARTY-NOTICES` lists the open-source crates that end up in the shipped programs, with their license texts. Regenerate it after any change to the dependencies (build once first, so the crates are in Cargo's cache), and check it with:
 
@@ -51,6 +59,30 @@ npm test
 ```
 
 The build needs Node 22.13 or newer for `@napi-rs/cli`. The tests run every golden through the built add-on.
+
+The PowerShell module's tooling needs PowerShell 7.4 or newer (`pwsh`) to run the scripts. Pester (the tests) and PSScriptAnalyzer (the linter) are development-only: they are never part of the shipped module. Their exact versions are pinned in `sources/powershell/requirements.psd1`. Save them into the git-ignored `sources/powershell/.tools` folder once on a new machine, with no administrator rights and nothing installed system-wide, then lint and test:
+
+```bash
+pwsh sources/tools/setup-powershell-dev.ps1
+pwsh sources/tools/test-powershell.ps1
+```
+
+To change a tool's version, edit `requirements.psd1` and rerun the setup script.
+
+The Pester suites run the module against a real engine, so build one first. They use the newest build under `sources/target`, or the file named by `FSDIGEST_TEST_CLI`:
+
+```bash
+cargo build --manifest-path sources/Cargo.toml -p fsdigest
+pwsh sources/tools/test-powershell.ps1
+```
+
+The test script also runs under Windows PowerShell 5.1, once the tools are saved (`powershell.exe -File sources\tools\test-powershell.ps1 -SkipLint`). CI runs it under 5.1 and PowerShell 7 on Windows and under PowerShell 7 on macOS.
+
+To assemble the publishable module, give `stage-powershell.ps1` a folder with one engine per platform (`win-x64`, `win-arm64`, `osx-arm64` and `osx-x64`, each holding `fsdigest.exe` or `fsdigest`). It checks the versions and that each engine is built for its platform, then writes `dist/powershell/FsDigest`:
+
+```bash
+pwsh sources/tools/stage-powershell.ps1 -EngineDir ./engines
+```
 
 See `sources/fixtures/README.md` for the fixtures and how to regenerate the goldens.
 

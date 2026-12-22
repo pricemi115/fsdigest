@@ -80,6 +80,7 @@ test('algorithm names are case-insensitive and reported in lowercase', async () 
 
 test('errors reject with a stable code at the start of the message', async () => {
     await assert.rejects(hash(join(dir, 'missing')), /^Error: not_found: /);
+    await assert.rejects(hash([join(dir, 'missing-1'), dir, join(dir, 'missing-2')]), /^Error: not_found: .*missing-1.*missing-2/);
     await assert.rejects(hash(dir, { algorithm: 'crc32' }), /^Error: usage: unknown algorithm/);
     await assert.rejects(hash([]), /^Error: usage: /);
     await assert.rejects(hash(dir, { maxNodes: 2 }), /^Error: too_large: more than 2 files and folders/);

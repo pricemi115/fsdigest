@@ -23,6 +23,12 @@ pub enum Error {
         /// Short lowercase explanation, such as `permission denied`.
         reason: String,
     },
+    /// Two or more roots of a batch cannot be used. Holds one `NotFound` or
+    /// `NotReadable` per bad root, in the order given, so every problem can be
+    /// fixed in one pass. Only `build_batch` creates it, with two or more
+    /// causes and no nesting; a batch with a single bad root returns that
+    /// error itself.
+    Roots(Vec<Error>),
     /// The algorithm name is not one of the six supported.
     UnknownAlgorithm(String),
     /// No path was given, or every path was empty.
@@ -39,13 +45,27 @@ pub enum Error {
 }
 
 impl Error {
+    /// Lists the individual problems behind this error.
+    ///
+    /// # Returns
+    /// `&[Error]`: every cause of a `Roots` error, in the order the roots were
+    /// given; for any other error, a slice holding just that error.
+    pub fn causes(&self) -> &[Error] {
+        match self {
+            Error::Roots(causes) => causes,
+            other => std::slice::from_ref(other),
+        }
+    }
+
     /// Returns the stable machine-readable code for this error.
     ///
     /// # Returns
     /// `&'static str`: `not_found`, `io`, `usage`, `cancelled` or `too_large`, matching the
-    /// `code` field of the command-line tool's JSON error record.
+    /// `code` field of the command-line tool's JSON error record. For
+    /// `Roots`, the code of the first cause.
     pub fn code(&self) -> &'static str {
         match self {
+            Error::Roots(causes) => causes.first().map_or("io", Error::code),
             Error::NotFound(_) => "not_found",
             Error::NotReadable { .. } => "io",
             Error::UnknownAlgorithm(_) | Error::NoSources => "usage",
@@ -57,10 +77,11 @@ impl Error {
     /// Returns the path the error is about, if there is one.
     ///
     /// # Returns
-    /// `Option<&Path>`: the root path for `NotFound` and `NotReadable`,
-    /// otherwise `None`.
+    /// `Option<&Path>`: the root path for `NotFound` and `NotReadable` (the
+    /// first cause's for `Roots`), otherwise `None`.
     pub fn path(&self) -> Option<&Path> {
         match self {
+            Error::Roots(causes) => causes.first().and_then(Error::path),
             Error::NotFound(path) | Error::NotReadable { path, .. } => Some(path),
             Error::UnknownAlgorithm(_)
             | Error::NoSources
@@ -80,6 +101,15 @@ impl fmt::Display for Error {
     /// `fmt::Result`: `Ok` unless the destination fails.
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
+            Error::Roots(causes) => {
+                for (index, cause) in causes.iter().enumerate() {
+                    if index > 0 {
+                        write!(f, "; ")?;
+                    }
+                    write!(f, "{cause}")?;
+                }
+                Ok(())
+            }
             Error::NotFound(path) => write!(f, "{}: no such file or folder", path.display()),
             Error::NotReadable { path, reason } => write!(f, "{}: {reason}", path.display()),
             Error::UnknownAlgorithm(name) => write!(
@@ -123,6 +153,26 @@ mod tests {
         let big = Error::TooLarge { limit: 5 };
         assert_eq!((big.code(), big.path()), ("too_large", None));
         assert!(big.to_string().contains("more than 5 files"));
+    }
+
+    /// A `Roots` error answers with its first cause, lists every cause, and
+    /// joins their messages; any other error is its own only cause.
+    #[test]
+    fn roots_hold_every_cause() {
+        let first = Error::NotFound(PathBuf::from("a"));
+        let second = Error::NotReadable {
+            path: PathBuf::from("b"),
+            reason: "broken link".to_string(),
+        };
+        let roots = Error::Roots(vec![first.clone(), second.clone()]);
+        assert_eq!(roots.code(), "not_found");
+        assert_eq!(roots.path(), Some(Path::new("a")));
+        assert_eq!(roots.causes(), [first, second]);
+        assert_eq!(
+            roots.to_string(),
+            "a: no such file or folder; b: broken link"
+        );
+        assert_eq!(Error::Cancelled.causes(), [Error::Cancelled]);
     }
 
     /// The unknown-algorithm message names the bad value and the choices.

@@ -1,8 +1,7 @@
 # SPDX-License-Identifier: MIT OR Apache-2.0
 #
-# Builds and tests the Rust workspace on macOS, Windows and Linux.
-# Windows has not been checked by hand yet, so a Windows failure is reported
-# but does not fail the run.
+# Builds and tests the Rust workspace on macOS, Windows and Linux. Every
+# platform must pass.
 
 name: Rust
 
@@ -11,14 +10,22 @@ on:
     branches: [main]
   pull_request:
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 permissions:
   contents: read
 
 jobs:
+  versions:
+    name: versions (rust)
+    uses: ./.github/workflows/versions.yml
+
   checks:
     name: ${{ matrix.os }}
+    needs: versions
     runs-on: ${{ matrix.os }}
-    continue-on-error: ${{ matrix.os == 'windows-latest' }}
     strategy:
       fail-fast: false
       matrix:
@@ -44,5 +51,3 @@ jobs:
         run: cargo doc --no-deps --locked
         env:
           RUSTDOCFLAGS: -D warnings
-      - name: Versions and license copies agree
-        run: ./tools/sync-version --check

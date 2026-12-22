@@ -7,6 +7,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- A `versions` workflow checks every version and runs the `sync-version`
+  tests, and the Rust, Node and PowerShell workflows wait for it. An optional
+  pre-commit hook (`tools/install-git-hooks`) runs the same check locally.
+- `tools/sync-version` also stamps and checks `Cargo.lock`, the npm lockfile
+  and the generated Node loader, so a version bump can no longer leave them behind.
+
+## [0.1.1] - 2026-12-22
+
+### Changed
+
+- A batch with several unusable roots (missing, links to nowhere, folders that
+  cannot be listed) now reports all of them before hashing anything, instead of
+  only the first: `fsdigest-core` returns the new `Error::Roots` (with
+  `Error::causes`), the command-line tool writes one error line for each, and
+  the Node add-on lists them all in one message. A batch with one bad root
+  reports that root's own error, as before. `Error::Roots` and
+  `Error::causes` are new in the `fsdigest-core` API.
+
 ### Added
 
 - `fsdigest-node` and the npm package `fsdigest` (`sources/bindings/node`): a
@@ -17,6 +37,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   against every golden and a release workflow that assembles the packages.
 - GitHub Actions workflows that build, lint and test the workspace and the
   Node add-on on macOS, Windows and Linux.
+- A PowerShell workflow builds the engine for Windows (x64, arm64) and macOS
+  (arm64, x64), runs the module's tests under Windows PowerShell 5.1 and
+  PowerShell 7, and assembles the module with `tools/stage-powershell.ps1`,
+  which checks that every bundled engine is built for its platform. The
+  assembled module is imported on Windows and macOS as a final check.
+- The `FsDigest` PowerShell module (`sources/powershell/FsDigest`), for
+  Windows PowerShell 5.1 and PowerShell 7.6 or newer. `Get-FsDigest` runs the
+  bundled engine and returns typed result, entry and duplicate objects with
+  default table views. Paths resolve from the PowerShell location, several
+  `-Path` values form a batch, piped items are hashed one at a time, and
+  missing paths, unreadable files and looping links are non-terminating
+  errors. `Find-FsDigestDuplicate` lists the duplicate groups of a result, and
+  `Export-FsDigestReport` writes a result as `LegacyCsv` (the same bytes as the
+  engine's `csv-legacy`), `Csv` or `Json`. Every command has full help, and
+  `about_FsDigest` explains the digest rules. Not published yet.
 
 ## [0.1.0] - 2026-12-20
 

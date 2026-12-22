@@ -316,7 +316,9 @@ impl Task for HashTask {
 ///   `AbortError`; a call that has started cannot be stopped.
 /// @returns A promise for the digest, the entries and the totals. A failure
 ///   inside the engine rejects with an error whose message starts with a code
-///   and a colon: `not_found`, `io`, `usage`, `too_large` or `internal`.
+///   and a colon: `not_found`, `io`, `usage`, `too_large` or `internal`. When
+///   several roots of a batch are unusable, the code is the first one's and
+///   the message lists them all.
 ///   Arguments of the wrong type throw before a promise exists.
 #[napi(ts_return_type = "Promise<HashResult>")]
 pub fn hash(
@@ -427,6 +429,26 @@ mod tests {
         assert!(error.reason.starts_with("not_found: "), "{}", error.reason);
         let error = run(&Source::Many(Vec::new()), None).err().unwrap();
         assert!(error.reason.starts_with("usage: "), "{}", error.reason);
+    }
+
+    /// Every unusable root of a batch appears in the one message.
+    #[test]
+    fn a_batch_names_every_missing_root() {
+        let error = run(
+            &Source::Many(vec![
+                "/no/such/path/one".to_string(),
+                "/no/such/path/two".to_string(),
+            ]),
+            None,
+        )
+        .err()
+        .unwrap();
+        assert!(error.reason.starts_with("not_found: "), "{}", error.reason);
+        assert!(
+            error.reason.contains("path/one") && error.reason.contains("path/two"),
+            "{}",
+            error.reason
+        );
     }
 
     /// A small tree gives the entries, totals and duplicate groups.

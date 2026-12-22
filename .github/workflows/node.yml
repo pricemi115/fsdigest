@@ -34,12 +34,21 @@ on:
         options: [none, dry-run, stage]
         default: none
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 permissions:
   contents: read
 
 jobs:
+  versions:
+    name: versions (node)
+    uses: ./.github/workflows/versions.yml
+
   build:
     name: build and test (${{ matrix.target }})
+    needs: versions
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
