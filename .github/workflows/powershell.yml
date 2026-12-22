@@ -81,6 +81,9 @@ jobs:
     needs: engine
     runs-on: ${{ matrix.os }}
     continue-on-error: ${{ matrix.os == 'windows-latest' }}
+    defaults:
+      run:
+        shell: ${{ matrix.shell }}
     strategy:
       fail-fast: false
       matrix:
@@ -121,14 +124,12 @@ jobs:
         shell: pwsh
         run: ./sources/tools/setup-powershell-dev.ps1
       - name: PowerShell version
-        shell: ${{ matrix.shell }}
         run: |
           $PSVersionTable
           if ($PSVersionTable.PSEdition -eq 'Core' -and $PSVersionTable.PSVersion -lt [version]'7.6') {
               Write-Output "::warning::This runner has PowerShell $($PSVersionTable.PSVersion); the module supports 7.6 and newer."
           }
       - name: Lint and test
-        shell: ${{ matrix.shell }}
         env:
           FSDIGEST_TEST_CLI: ${{ github.workspace }}/engine/${{ matrix.file }}
         run: ./sources/tools/test-powershell.ps1 ${{ matrix.args }}
@@ -169,6 +170,9 @@ jobs:
     needs: stage
     runs-on: ${{ matrix.os }}
     continue-on-error: ${{ matrix.os == 'windows-latest' }}
+    defaults:
+      run:
+        shell: ${{ matrix.shell }}
     strategy:
       fail-fast: false
       matrix:
@@ -193,7 +197,6 @@ jobs:
           name: FsDigest-module
           path: module
       - name: Import the staged module and hash a known folder
-        shell: ${{ matrix.shell }}
         run: |
           $PSVersionTable.PSVersion
           Import-Module ./module/FsDigest/FsDigest.psd1 -ErrorAction Stop
