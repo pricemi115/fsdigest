@@ -68,6 +68,14 @@ cargo build --manifest-path sources/Cargo.toml -p fsdigest
 pwsh sources/tools/test-powershell.ps1
 ```
 
+The test script also runs under Windows PowerShell 5.1, once the tools are saved (`powershell.exe -File sources\tools\test-powershell.ps1 -SkipLint`). CI runs it under 5.1 and PowerShell 7 on Windows and under PowerShell 7 on macOS.
+
+To assemble the publishable module, give `stage-powershell.ps1` a folder with one engine per platform (`win-x64`, `win-arm64`, `osx-arm64` and `osx-x64`, each holding `fsdigest.exe` or `fsdigest`). It checks the versions and that each engine is built for its platform, then writes `dist/powershell/FsDigest`:
+
+```bash
+pwsh sources/tools/stage-powershell.ps1 -EngineDir ./engines
+```
+
 See `sources/fixtures/README.md` for the fixtures and how to regenerate the goldens.
 
 ## Coding standards

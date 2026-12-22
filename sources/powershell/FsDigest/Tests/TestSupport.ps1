@@ -109,6 +109,52 @@ function New-StagedModule {
 
 <#
 .SYNOPSIS
+Creates a symbolic link whose target is stored exactly as given.
+
+.DESCRIPTION
+On Windows the link is made with mklink, because New-Item in Windows
+PowerShell 5.1 resolves a relative target against the current folder and
+rejects a target that does not exist yet. The link is a folder link when the
+target, read relative to the link's own folder, is a folder, and a file link
+otherwise. A dangling target therefore gives a file link. Elsewhere New-Item
+does the work.
+
+.PARAMETER Path
+[string] The full path of the link to create.
+
+.PARAMETER Target
+[string] What the link points at, relative to the link's folder or absolute.
+
+.NOTES
+Throws when the link cannot be made, for example without the privilege to
+create symbolic links.
+#>
+function New-TestSymlink {
+    [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseShouldProcessForStateChangingFunctions', '', Justification = 'Test helper; not exported.')]
+    [CmdletBinding()]
+    [OutputType([void])]
+    param(
+        [Parameter(Mandatory)][string]$Path,
+        [Parameter(Mandatory)][string]$Target
+    )
+
+    if (-not (Test-OnWindows)) {
+        New-Item -ItemType SymbolicLink -Path $Path -Target $Target -ErrorAction Stop | Out-Null
+        return
+    }
+    $native = $Target.Replace('/', '\')
+    $resolved = [System.IO.Path]::Combine((Split-Path -Parent $Path), $native)
+    $arguments = @('/c', 'mklink')
+    if ([System.IO.Directory]::Exists($resolved)) { $arguments += '/D' }
+    $arguments += @($Path, $native)
+    $output = & cmd.exe @arguments 2>&1
+    if ($LASTEXITCODE -ne 0) {
+        throw "mklink failed for $Path -> $($Target): $output"
+    }
+}
+
+<#
+.SYNOPSIS
 Tells whether this process can create symbolic links.
 
 .OUTPUTS
@@ -123,7 +169,7 @@ function Test-CanSymlink {
     New-Item -ItemType Directory -Path $probe | Out-Null
     try {
         [System.IO.File]::WriteAllText((Join-Path $probe 'target'), 'x')
-        New-Item -ItemType SymbolicLink -Path (Join-Path $probe 'link') -Target (Join-Path $probe 'target') -ErrorAction Stop | Out-Null
+        New-TestSymlink -Path (Join-Path $probe 'link') -Target 'target'
         $true
     }
     catch {
@@ -262,7 +308,7 @@ function New-FixtureWork {
             'symlink' {
                 if ($symlinks) {
                     New-Item -ItemType Directory -Path $parent -Force | Out-Null
-                    New-Item -ItemType SymbolicLink -Path $full -Target $parts[2] | Out-Null
+                    New-TestSymlink -Path $full -Target $parts[2]
                 }
             }
             'chmod' { $chmods.Add(@($full, [Convert]::ToInt32($parts[2], 8))) }
@@ -275,6 +321,48 @@ function New-FixtureWork {
         }
     }
     $work
+}
+
+<#
+.SYNOPSIS
+Deletes every link under a folder without following any of them.
+
+.DESCRIPTION
+Windows PowerShell 5.1 walks into folder links and junctions when it removes a
+tree, so a link that loops would be followed until the path grows too long.
+This walks with the .NET file-system calls instead, which list a link without
+entering it, and removes only the links. A folder that cannot be listed, such
+as one deeper than the path limit, is skipped; it holds no links.
+
+.PARAMETER Path
+[string] The folder to clean.
+#>
+function Remove-TestLink {
+    [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseShouldProcessForStateChangingFunctions', '', Justification = 'Test helper; not exported.')]
+    [CmdletBinding()]
+    [OutputType([void])]
+    param([Parameter(Mandatory)][string]$Path)
+
+    $pending = [System.Collections.Generic.Stack[string]]::new()
+    $pending.Push($Path)
+    while ($pending.Count -gt 0) {
+        $folder = $pending.Pop()
+        try {
+            $entries = @([System.IO.DirectoryInfo]::new($folder).EnumerateFileSystemInfos())
+        }
+        catch {
+            continue
+        }
+        foreach ($entry in $entries) {
+            $isFolder = $entry -is [System.IO.DirectoryInfo]
+            if (($entry.Attributes -band [System.IO.FileAttributes]::ReparsePoint) -ne 0) {
+                if ($isFolder) { [System.IO.Directory]::Delete($entry.FullName) } else { [System.IO.File]::Delete($entry.FullName) }
+            }
+            elseif ($isFolder) {
+                $pending.Push($entry.FullName)
+            }
+        }
+    }
 }
 
 <#
@@ -295,6 +383,9 @@ function Remove-FixtureWork {
             $mode = if ($item.PSIsContainer) { [System.IO.UnixFileMode]::UserRead -bor [System.IO.UnixFileMode]::UserWrite -bor [System.IO.UnixFileMode]::UserExecute } else { [System.IO.UnixFileMode]::UserRead -bor [System.IO.UnixFileMode]::UserWrite }
             [System.IO.File]::SetUnixFileMode($item.FullName, $mode)
         }
+    }
+    else {
+        Remove-TestLink -Path $Path
     }
     Remove-Item -LiteralPath $Path -Recurse -Force
 }

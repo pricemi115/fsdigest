@@ -1,0 +1,206 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+#
+# Builds the fsdigest engine for the four platforms the FsDigest PowerShell
+# module bundles (Windows x64 and arm64, macOS arm64 and x64), runs the
+# module's Pester suites and PSScriptAnalyzer, assembles the publishable module
+# with tools/stage-powershell.ps1, and imports that module on Windows and macOS
+# to hash a known folder.
+#
+# The suites run on Windows under Windows PowerShell 5.1 and under the
+# PowerShell 7 that the runner provides, and on macOS under PowerShell 7. The
+# Windows engine builds and test legs have not been run before, so a test-leg
+# failure is reported but does not fail the run; remove `continue-on-error`
+# once they pass. The assembly job needs all four engines, so a missing engine
+# does fail the run.
+#
+# Nothing is published from here. The staged module is kept as an artifact.
+
+name: PowerShell
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  engine:
+    name: engine (${{ matrix.rid }})
+    runs-on: ${{ matrix.os }}
+    continue-on-error: ${{ matrix.os == 'windows-latest' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            rid: win-x64
+            target: x86_64-pc-windows-msvc
+            file: fsdigest.exe
+          - os: windows-latest
+            rid: win-arm64
+            target: aarch64-pc-windows-msvc
+            file: fsdigest.exe
+          - os: macos-latest
+            rid: osx-arm64
+            target: aarch64-apple-darwin
+            file: fsdigest
+          - os: macos-latest
+            rid: osx-x64
+            target: x86_64-apple-darwin
+            file: fsdigest
+    defaults:
+      run:
+        shell: bash
+        working-directory: sources
+    steps:
+      # actions/checkout v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Install Rust
+        run: rustup toolchain install stable --profile minimal --target ${{ matrix.target }} && rustup default stable
+      - name: Build the engine
+        run: cargo build --release --locked -p fsdigest --target ${{ matrix.target }}
+      # actions/upload-artifact v7.0.2
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: engine-${{ matrix.rid }}
+          path: sources/target/${{ matrix.target }}/release/${{ matrix.file }}
+          if-no-files-found: error
+
+  test:
+    name: test (${{ matrix.name }})
+    needs: engine
+    runs-on: ${{ matrix.os }}
+    continue-on-error: ${{ matrix.os == 'windows-latest' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Windows PowerShell 5.1
+            os: windows-latest
+            rid: win-x64
+            file: fsdigest.exe
+            shell: powershell
+            args: -SkipLint
+          - name: Windows PowerShell 7
+            os: windows-latest
+            rid: win-x64
+            file: fsdigest.exe
+            shell: pwsh
+            args: ''
+          - name: macOS PowerShell 7
+            os: macos-latest
+            rid: osx-arm64
+            file: fsdigest
+            shell: pwsh
+            args: ''
+    steps:
+      # actions/checkout v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      # actions/download-artifact v8.0.2
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: engine-${{ matrix.rid }}
+          path: engine
+      - name: Allow the engine to run
+        if: runner.os != 'Windows'
+        shell: bash
+        run: chmod +x engine/${{ matrix.file }}
+      - name: Install Pester and PSScriptAnalyzer
+        shell: pwsh
+        run: ./sources/tools/setup-powershell-dev.ps1
+      - name: PowerShell version
+        shell: ${{ matrix.shell }}
+        run: |
+          $PSVersionTable
+          if ($PSVersionTable.PSEdition -eq 'Core' -and $PSVersionTable.PSVersion -lt [version]'7.6') {
+              Write-Output "::warning::This runner has PowerShell $($PSVersionTable.PSVersion); the module supports 7.6 and newer."
+          }
+      - name: Lint and test
+        shell: ${{ matrix.shell }}
+        env:
+          FSDIGEST_TEST_CLI: ${{ github.workspace }}/engine/${{ matrix.file }}
+        run: ./sources/tools/test-powershell.ps1 ${{ matrix.args }}
+
+  stage:
+    name: assemble the module
+    needs: engine
+    runs-on: ubuntu-latest
+    steps:
+      # actions/checkout v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      # actions/download-artifact v8.0.2
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          pattern: engine-*
+          path: engines
+      - name: Name each engine folder after its platform
+        shell: bash
+        run: |
+          for folder in engines/engine-*; do
+            mv "$folder" "engines/${folder#engines/engine-}"
+          done
+          find engines -type f
+      - name: Stage the module
+        shell: pwsh
+        run: ./sources/tools/stage-powershell.ps1 -EngineDir engines -Output dist/powershell/FsDigest
+      # actions/upload-artifact v7.0.2
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: FsDigest-module
+          path: dist/powershell
+          if-no-files-found: error
+
+  smoke:
+    name: staged module (${{ matrix.name }})
+    needs: stage
+    runs-on: ${{ matrix.os }}
+    continue-on-error: ${{ matrix.os == 'windows-latest' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Windows PowerShell 5.1
+            os: windows-latest
+            shell: powershell
+          - name: Windows PowerShell 7
+            os: windows-latest
+            shell: pwsh
+          - name: macOS PowerShell 7
+            os: macos-latest
+            shell: pwsh
+    steps:
+      # actions/checkout v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      # actions/download-artifact v8.0.2
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: FsDigest-module
+          path: module
+      - name: Import the staged module and hash a known folder
+        shell: ${{ matrix.shell }}
+        run: |
+          $PSVersionTable.PSVersion
+          Import-Module ./module/FsDigest/FsDigest.psd1 -ErrorAction Stop
+          $result = Get-FsDigest -Path ./sources/fixtures/trees/sample
+          $expected = 'DDFD566C785BC239259C1371D4FD88F4CABFE601E1D89B23156410BD13051F8F'
+          if ($result.Digest -ne $expected) {
+              throw "Expected $expected but got $($result.Digest)"
+          }
+          if (-not (Get-Help about_FsDigest)) {
+              throw 'about_FsDigest was not found'
+          }
+          $result | Find-FsDigestDuplicate | Format-Table | Out-String
+          $report = Join-Path ([System.IO.Path]::GetTempPath()) 'fsdigest-smoke.csv'
+          Export-FsDigestReport -InputObject $result -Format LegacyCsv -Path $report
+          (Get-Content -LiteralPath $report).Count

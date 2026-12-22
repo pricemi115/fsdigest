@@ -27,6 +27,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   against every golden and a release workflow that assembles the packages.
 - GitHub Actions workflows that build, lint and test the workspace and the
   Node add-on on macOS, Windows and Linux.
+- A PowerShell workflow builds the engine for Windows (x64, arm64) and macOS
+  (arm64, x64), runs the module's tests under Windows PowerShell 5.1 and
+  PowerShell 7, and assembles the module with `tools/stage-powershell.ps1`,
+  which checks that every bundled engine is built for its platform. The
+  assembled module is imported on Windows and macOS as a final check.
 - The `FsDigest` PowerShell module (`sources/powershell/FsDigest`), for
   Windows PowerShell 5.1 and PowerShell 7.6 or newer. `Get-FsDigest` runs the
   bundled engine and returns typed result, entry and duplicate objects with
