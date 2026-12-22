@@ -4,7 +4,7 @@
 # VERSION file by tools/sync-version; do not edit it by hand.
 @{
     RootModule            = 'FsDigest.psm1'
-    ModuleVersion         = '0.1.0'
+    ModuleVersion         = '0.1.1'
     GUID                  = '363a57da-cb34-4990-8b9a-7021c804a149'
     Author                = 'Michael Price (GrumpTech)'
     CompanyName           = 'GrumpTech'
